@@ -15,7 +15,8 @@ on:
 jobs:
   smoke:
     name: production-smoke
-    if: ${{ inputs.confirm_production_smoke == 'yes' }}
+    if: ${{  inputs.confirm_production_smoke == 'yes' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    environment: production
     runs-on: ubuntu-latest
     steps:
       - name: Verify production health

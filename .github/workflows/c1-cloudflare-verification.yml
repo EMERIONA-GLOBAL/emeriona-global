@@ -16,8 +16,9 @@ permissions:
 
 jobs:
   verify-c1-cloudflare:
-    if: ${{ inputs.confirm_production_write == 'yes' && github.ref == 'refs/heads/main' }}
+    if: ${{ inputs.confirm_production_write == 'yes' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
     name: Verify C1 runtime and D1
+    environment: production
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -34,8 +35,8 @@ jobs:
       - name: Deploy Worker
         run: npx wrangler deploy --config wrangler.jsonc
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_PRODUCTION_API_TOKEN: ${{ secrets.CLOUDFLARE_PRODUCTION_API_TOKEN }}
+          CLOUDFLARE_PRODUCTION_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_PRODUCTION_ACCOUNT_ID }}
 
       - name: Verify production health
         shell: bash
@@ -65,8 +66,8 @@ jobs:
             grep -q "$table" /tmp/commerce-schema.txt
           done
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_PRODUCTION_API_TOKEN: ${{ secrets.CLOUDFLARE_PRODUCTION_API_TOKEN }}
+          CLOUDFLARE_PRODUCTION_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_PRODUCTION_ACCOUNT_ID }}
 
       - name: Verify C1 commercial route boundary
         shell: bash
