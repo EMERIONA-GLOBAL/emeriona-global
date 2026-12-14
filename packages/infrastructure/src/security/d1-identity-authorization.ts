@@ -29,6 +29,11 @@ export class D1IdentityAuthorizationAdapter implements IdentityAuthorizationPort
     return result.results[0];
   }
 
+  async validateSessionByTokenHash(tokenHash: string, nowIso: string): Promise<AuthSession | undefined> {
+    const result = await this.db.prepare("SELECT s.id,s.tenant_id AS tenantId,s.identity_id AS identityId,s.token_hash AS tokenHash,s.status,s.expires_at AS expiresAt FROM auth_sessions s JOIN auth_identities i ON i.id=s.identity_id AND i.tenant_id=s.tenant_id AND i.status='ACTIVE' JOIN auth_principals p ON p.id=i.principal_id AND p.tenant_id=i.tenant_id AND p.status='ACTIVE' JOIN tenants t ON t.id=s.tenant_id AND t.status='ACTIVE' WHERE s.token_hash=? AND s.status='ACTIVE' AND s.expires_at>? LIMIT 1").bind(tokenHash, nowIso).all<SessionRow>();
+    return result.results[0];
+  }
+
   async authorizePermission(tenantId: TenantId, principalId: string, permission: string): Promise<boolean> {
     const result = await this.db.prepare("SELECT 1 AS ok FROM auth_principal_roles pr JOIN auth_roles r ON r.id=pr.role_id AND r.tenant_id=pr.tenant_id AND r.status='ACTIVE' JOIN auth_role_permissions rp ON rp.role_id=r.id AND rp.tenant_id=r.tenant_id JOIN auth_permissions p ON p.id=rp.permission_id AND p.tenant_id=rp.tenant_id WHERE pr.tenant_id=? AND pr.principal_id=? AND p.permission=? LIMIT 1").bind(tenantId, principalId, permission).all<{ok:number}>();
     return result.results.length > 0;

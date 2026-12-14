@@ -36,6 +36,7 @@ export interface IdentityAuthorizationPort {
   findIdentityById(tenantId: TenantId, identityId: string): Promise<AuthIdentity | undefined>;
   findPrincipal(tenantId: TenantId, principalId: string): Promise<AuthPrincipal | undefined>;
   validateSession(tenantId: TenantId, tokenHash: string, nowIso: string): Promise<AuthSession | undefined>;
+  validateSessionByTokenHash(tokenHash: string, nowIso: string): Promise<AuthSession | undefined>;
   authorizePermission(tenantId: TenantId, principalId: string, permission: string): Promise<boolean>;
 }
 
