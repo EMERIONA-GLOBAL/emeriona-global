@@ -160,3 +160,76 @@ the verified branch:
 
 No production deployment, remote migration, payment-credential test, or
 production database write occurred during this gate.
+
+## Remediation Status at 2026-12-15
+
+The live repository was refreshed. `main` remains at
+`ba1e7af3f8774c370100fdafc4f341c4dea326f0`. The dedicated integration branch
+`phase1-security-integration` was created from that verified `main`.
+
+### Repository-wide pull request disposition
+
+| PR | Live state | Disposition | Evidence |
+|---|---|---|---|
+| #137 | OPEN, DRAFT | Combined in integration branch; not merged to `main` | Commit `05dca38` |
+| #136 | OPEN, DRAFT | Combined in integration branch; not merged to `main` | Commit `1f7e7f2` |
+| #139 | OPEN | Combined in integration branch; not merged to `main` | Commit `8e8dbca` |
+| #138 | CLOSED, not merged | Resolved in the integration branch by the same verified `#discovery` anchor fix | Added in `apps/web/index.html`; PR remains closed |
+| #135 | CLOSED, not merged | Superseded by PR #136 and not retained separately | Open PR #136 is the corrected replacement |
+| #134 | CLOSED, not merged | Superseded by later identity-runtime work | PR #136 contains the consolidated implementation |
+| #119/#118/#115/#111/#78/#77/#76/#75/#73/#65 etc. | CLOSED/merged or abandoned | Obsolete/superseded visual or implementation branches; no unresolved evidence requires reopening | Live branch inventory reviewed |
+
+The repository has many historical feature, verification, and closeout branches.
+They are retained where they contain reproducible history and were not deleted.
+No branch was force-pushed or deleted.
+
+### Pending operations
+
+- No remote production deployment was initiated.
+- No remote production migration was initiated.
+- No production database write was initiated.
+- No real or sandbox payment transaction was initiated.
+- PRs were not merged into `main` because required human approvals/reviews and
+  protected-environment verification are not available in the local evidence.
+- The integration branch is ready for review and approval.
+
+### Implemented and tested on the integration branch
+
+| Control or check | Status | Evidence |
+|---|---|---|
+| Bearer/session runtime authorization | PASS in isolated local test | `scripts/ha1-runtime-security-verification.sh` |
+| Default-deny authorization | PASS | HA-1 script printed `unauthenticated: default-deny context verified` |
+| Expired-session rejection | PASS | HA-1 script printed `expired-session: rejected` |
+| Unauthorized-principal rejection | PASS | HA-1 script printed `unauthorized-principal: rejected` |
+| Suspended-principal rejection | PASS | HA-1 script printed `suspended-principal: rejected` |
+| Tenant-header spoof prevention | PASS | HA-1 script printed `cross-tenant-headers: ignored` |
+| Active trusted-session tenant principal | PASS | HA-1 script printed `authorized-trusted-session tenant=ha1-tenant-b` |
+| Production explicit approval inputs | IMPLEMENTED in branch | PR #137 workflow changes |
+| HTML fragment integrity audit | PASS | Five HTML files audited, all fragment links passed |
+| TypeScript/build | PASS | `npm test` and `npm run build` |
+| Web build | PASS | `npm run build --workspace apps/web` |
+| Workflow YAML parse | PASS | Ruby YAML parser parsed all workflow files |
+| Local D1 migration validation | PASS | HA-1 isolated local migration and verification script |
+
+### Required external approval
+
+The following remain external and cannot be established by source code alone:
+
+- GitHub branch protection and required review configuration for `main`.
+- GitHub protected `production` environment approval requirements.
+- Cloudflare production API token/account secrets with least privilege.
+- Owner confirmation for merging PR #136, #137, and #139 onto `main`.
+- Owner verification of actual production runtime behavior.
+- Cloudflare environment binding verification for the D1 database.
+
+### Phase 1 acceptance decision
+
+**IMPLEMENTED ON WORKING BRANCH: PASS**
+
+**MERGED INTO `main`: NOT VERIFIED**
+
+**APPROVED FOR PRODUCTION: NOT VERIFIED**
+
+Because external GitHub/Cloudflare configuration and production approval cannot
+be independently proven from source evidence, Phase 1 is not accepted for
+production. Phase 2 commercial implementation remains ineligible.
