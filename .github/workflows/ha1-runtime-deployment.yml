@@ -1,9 +1,10 @@
 name: EMERIONA GLOBAL HA-1 Runtime Deployment Verification
 on:
-  push:
-    branches:
-      - architecture/ha1-identity-authorization
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+  push:
+    branches: ['architecture/**', 'security/**']
 permissions:
   contents: read
 concurrency:
@@ -26,17 +27,5 @@ jobs:
         run: npm run build
       - name: Web Build
         run: npm run build --workspace apps/web
-      - name: Apply HA-1 D1 migration
-        run: npx wrangler d1 migrations apply emeriona-global-db --remote
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      - name: Deploy Worker
-        run: npx wrangler deploy
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      - name: Production Health
-        run: curl -fsS https://emeriona-global.emerionaglobal.workers.dev/api/health | jq -e '.status == "ok" and .service == "emeriona-global"'
-      - name: Production Readiness and D1
-        run: curl -fsS https://emeriona-global.emerionaglobal.workers.dev/api/health/ready | jq -e '.status == "ready" and .dependencies.database.status == "ok"'
+      - name: Isolated Worker and D1 verification
+        run: bash scripts/ha1-runtime-security-verification.sh
