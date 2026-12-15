@@ -1,10 +1,15 @@
 name: EMERIONA GLOBAL HA-1 Runtime Deployment Verification
 on:
   workflow_dispatch:
-  pull_request:
-    branches: [main]
-  push:
-    branches: ['architecture/**', 'security/**']
+    inputs:
+      confirm_production_deploy:
+        description: 'Explicitly authorize HA-1 remote D1 migration and Worker deployment'
+        type: choice
+        required: true
+        default: 'no'
+        options:
+          - 'no'
+          - 'yes'
 permissions:
   contents: read
 concurrency:
@@ -12,6 +17,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   deploy-verify:
+    if: ${{  inputs.confirm_production_deploy == 'yes' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    environment: production
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

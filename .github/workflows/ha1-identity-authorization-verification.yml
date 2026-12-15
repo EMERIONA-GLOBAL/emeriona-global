@@ -1,12 +1,16 @@
 name: EMERIONA GLOBAL HA-1 Identity Authorization Verification
 
 on:
-  pull_request:
-    branches: [main]
-  push:
-    branches: ['architecture/**', 'security/**']
   workflow_dispatch:
-
+    inputs:
+      confirm_production_write:
+        description: 'Explicitly authorize HA-1 identity authorization verification, including production operations'
+        type: choice
+        required: true
+        default: 'no'
+        options:
+          - 'no'
+          - 'yes'
 permissions:
   contents: read
 concurrency:
@@ -14,6 +18,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   verify:
+    if: ${{  inputs.confirm_production_write == 'yes' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    environment: production
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

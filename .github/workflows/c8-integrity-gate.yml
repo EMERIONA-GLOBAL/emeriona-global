@@ -1,9 +1,15 @@
 name: EMERIONA GLOBAL C8 Integrity Gate
 on:
-  push:
-    branches:
-      - architecture/c8-partner-commerce
   workflow_dispatch:
+    inputs:
+      confirm_production_write:
+        description: 'Explicitly authorize C8 integrity gate, including production writes'
+        type: choice
+        required: true
+        default: 'no'
+        options:
+          - 'no'
+          - 'yes'
 permissions:
   contents: read
 concurrency:
@@ -11,6 +17,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   integrity:
+    if: ${{  inputs.confirm_production_write == 'yes' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    environment: production
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -29,8 +37,8 @@ jobs:
       - name: Deploy Worker
         run: npx wrangler deploy
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_PRODUCTION_API_TOKEN: ${{ secrets.CLOUDFLARE_PRODUCTION_API_TOKEN }}
+          CLOUDFLARE_PRODUCTION_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_PRODUCTION_ACCOUNT_ID }}
       - name: Production Health
         run: curl -fsS https://emeriona-global.emerionaglobal.workers.dev/api/health | jq -e '.status == "ok" and .service == "emeriona-global"'
       - name: Production Readiness and D1
@@ -43,5 +51,5 @@ jobs:
       - name: Production partner smoke
         run: bash scripts/c8-partner-commerce-smoke.sh
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_PRODUCTION_API_TOKEN: ${{ secrets.CLOUDFLARE_PRODUCTION_API_TOKEN }}
+          CLOUDFLARE_PRODUCTION_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_PRODUCTION_ACCOUNT_ID }}
