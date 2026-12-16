@@ -14,7 +14,7 @@ permissions:
   contents: read
 concurrency:
   group: c8-integrity-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   integrity:
     if: ${{  inputs.confirm_production_write == 'yes' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
