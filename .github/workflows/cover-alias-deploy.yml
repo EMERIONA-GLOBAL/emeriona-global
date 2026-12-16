@@ -16,8 +16,7 @@ permissions:
 
 concurrency:
   group: emeriona-global-cover-alias
-  cancel-in-progress: true
-
+  cancel-in-progress: false
 jobs:
   deploy:
     if: ${{  inputs.confirm_production_deploy == 'yes' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
