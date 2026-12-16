@@ -28,6 +28,9 @@ async function recordAuthorizationAudit(db: D1DatabaseLike, tenantId: string, us
     .bind(crypto.randomUUID(), tenantId, useCaseId, correlationId, outcome, JSON.stringify(metadata))
     .all();
 }
+function logAuthorizationFailure(tenantId: string, useCaseId: string, correlationId: string, reason: string, metadata: Record<string, unknown> = {}): void {
+  console.warn(JSON.stringify({ event: "authorization_denied", tenantId, useCaseId, correlationId, reason, ...metadata }));
+}
 export default { async fetch(request: Request, env: Env): Promise<Response> { const url = new URL(request.url); const path = url.pathname; const route = resolveApiRoute(path, request.method); if (!path.startsWith("/api/")) { if (path === "/discovery.html" || path === "/discovery-live-20261004" || path === "/discovery-live-20261004.html" || path === "/discovery-current.html") { return Response.redirect(new URL("/discovery-final-20261004.html", request.url).toString(), 302); } const assetPath = path; const assetUrl = new URL(assetPath, request.url); assetUrl.search = url.search; const assetRequest = new Request(assetUrl.toString(), request); const response = await env.ASSETS.fetch(assetRequest); if (path === "/discovery.html" || path === "/discovery-page.css" || path === "/discovery-current.html" || path === "/discovery-live-20261004.html") { const headers = new Headers(response.headers); headers.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0"); headers.set("Pragma", "no-cache"); headers.set("Expires", "0"); return new Response(response.body, { status: response.status, statusText: response.statusText, headers }); } return response; }
 if (path === "/api/health") { if (!route) return errorResponse("method_not_allowed", "Method not allowed", 405); return json({ service: "emeriona-global", status: "ok", layer: "api-runtime", apiVersion: API_VERSION, runtimeVersion: RUNTIME_HTTP_VERSION, workflow: "emeriona-core-workflow" }); }
 if (path === "/api/health/ready") { if (request.method !== "GET") return errorResponse("method_not_allowed", "Method not allowed", 405); try { const database = await checkDatabase(env.DB); return json({ service: "emeriona-global", status: "ready", dependencies: { database }, apiVersion: API_VERSION, runtimeVersion: RUNTIME_HTTP_VERSION }); } catch (error) { return json({ service: "emeriona-global", status: "not_ready", dependencies: { database: { status: "error", message: error instanceof Error ? error.message : "Database readiness check failed" } }, apiVersion: API_VERSION, runtimeVersion: RUNTIME_HTTP_VERSION }, 503); } }
@@ -72,26 +75,26 @@ if (request.method === "GET" && (path === "/api/v1/market/catalog" || path === "
 }
 const token = bearerToken(request);
 if (!token) {
-  await recordAuthorizationAudit(env.DB, runtimeContext.tenantId, useCaseId, runtimeContext.correlationId, "FAILED", { reason: "authentication_required" });
+  logAuthorizationFailure(runtimeContext.tenantId, useCaseId, runtimeContext.correlationId, "authentication_required");
   return errorResponse("authentication_required", "A valid Bearer session token is required", 401, requestContext);
 }
 const identityAuthorization = new D1IdentityAuthorizationAdapter(env.DB);
 const tokenHash = await sha256Hex(token);
 const session = await identityAuthorization.validateSessionByTokenHash(tokenHash, new Date().toISOString());
 if (!session) {
-  await recordAuthorizationAudit(env.DB, runtimeContext.tenantId, useCaseId, runtimeContext.correlationId, "FAILED", { reason: "invalid_session" });
+  logAuthorizationFailure(runtimeContext.tenantId, useCaseId, runtimeContext.correlationId, "invalid_session");
   return errorResponse("authentication_required", "Session is missing, expired, revoked, or inactive", 401, requestContext);
 }
 runtimeContext = { ...runtimeContext, tenantId: session.tenantId };
 if (!(await checkActiveTenant(env.DB, session.tenantId))) {
-  await recordAuthorizationAudit(env.DB, session.tenantId, useCaseId, runtimeContext.correlationId, "FAILED", { reason: "inactive_tenant" });
+  logAuthorizationFailure(session.tenantId, useCaseId, runtimeContext.correlationId, "inactive_tenant");
   return errorResponse("authentication_required", "Session is not valid for an active tenant", 401, requestContext);
 }
 const identity = await identityAuthorization.findIdentityById(session.tenantId as UseCaseRequest<unknown>["context"]["tenantId"], session.identityId);
 const principal = identity ? await identityAuthorization.findPrincipal(session.tenantId as UseCaseRequest<unknown>["context"]["tenantId"], identity.principalId) : undefined;
 const actorId = principal?.id;
 if (!actorId || principal?.status !== "ACTIVE") {
-  await recordAuthorizationAudit(env.DB, session.tenantId, useCaseId, runtimeContext.correlationId, "FAILED", { actorId: actorId ?? null, principalStatus: principal?.status ?? "MISSING", reason: "inactive_principal" });
+  logAuthorizationFailure(session.tenantId, useCaseId, runtimeContext.correlationId, "inactive_principal", { actorId: actorId ?? null, principalStatus: principal?.status ?? "MISSING" });
   return errorResponse("authentication_required", "Authenticated principal is not active", 401, requestContext);
 }
 if (!(await identityAuthorization.authorizePermission(session.tenantId as UseCaseRequest<unknown>["context"]["tenantId"], actorId, useCaseId))) {
