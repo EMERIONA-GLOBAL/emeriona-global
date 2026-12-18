@@ -10,9 +10,13 @@ function fixture(run) {
   try { run(root); } finally { rmSync(root, { recursive: true, force: true }); }
 }
 
-test("accepts valid same-document fragment links", () => {
+function document(body) {
+  return `<!doctype html><html lang="en"><head><title>Test page</title><meta name="description" content="A test page."></head><body>${body}</body></html>`;
+}
+
+test("accepts valid same-document fragment links and accessible images", () => {
   fixture((root) => {
-    writeFileSync(join(root, "index.html"), '<main id="target"><a href="#target">Go</a></main>');
+    writeFileSync(join(root, "index.html"), document('<main id="target"><img src="hero.png" alt="Test hero"><a href="#target">Go</a></main>'));
     const result = auditHtmlLinks(root);
     assert.equal(result.htmlFiles.length, 1);
     assert.deepEqual(result.issues, []);
@@ -21,7 +25,7 @@ test("accepts valid same-document fragment links", () => {
 
 test("detects duplicate IDs and missing fragment targets", () => {
   fixture((root) => {
-    writeFileSync(join(root, "index.html"), '<div id="repeat"></div><div id="repeat"></div><a href="#missing">Broken</a>');
+    writeFileSync(join(root, "index.html"), document('<div id="repeat"></div><div id="repeat"></div><a href="#missing">Broken</a>'));
     const result = auditHtmlLinks(root);
     assert.deepEqual(result.issues.map((issue) => issue.type).sort(), ["duplicate-id", "missing-fragment"]);
   });
@@ -40,9 +44,29 @@ test("scans nested HTML documents", () => {
   fixture((root) => {
     const nested = join(root, "nested");
     mkdirSync(nested);
-    writeFileSync(join(nested, "page.html"), '<section id="nested"></section><a href="#nested">Go</a>');
+    writeFileSync(join(nested, "page.html"), document('<section id="nested"></section><a href="#nested">Go</a>'));
     const result = auditHtmlLinks(root);
     assert.equal(result.htmlFiles.length, 1);
     assert.deepEqual(result.issues, []);
+  });
+});
+
+test("detects missing SEO and accessibility metadata", () => {
+  fixture((root) => {
+    writeFileSync(join(root, "index.html"), '<html><head><title></title></head><body><img src="hero.png"></body></html>');
+    const result = auditHtmlLinks(root);
+    assert.deepEqual(result.issues.map((issue) => issue.type).sort(), [
+      "image-missing-alt", "missing-html-lang", "missing-meta-description", "missing-title",
+    ]);
+  });
+});
+
+test("enforces static HTML and asset size budgets", () => {
+  fixture((root) => {
+    writeFileSync(join(root, "index.html"), document(""));
+    writeFileSync(join(root, "bundle.js"), "1234567890");
+    const result = auditHtmlLinks(root, { html: 100_000, singleAsset: 5, cssTotal: 100, jsTotal: 5 });
+    assert(result.issues.some((issue) => issue.type === "single-asset-budget-exceeded"));
+    assert(result.issues.some((issue) => issue.type === "js-total-budget-exceeded"));
   });
 });
