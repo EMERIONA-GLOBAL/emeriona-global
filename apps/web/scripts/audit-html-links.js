@@ -9,7 +9,7 @@ export function auditHtmlLinks(root) {
 
   for (const file of htmlFiles) {
     const source = readFileSync(join(root, file), "utf8");
-    const ids = [...source.matchAll(/\\bid=["']([^"']+)["']/g)].map((match) => match[1]);
+    const ids = [...source.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]);
     const idSet = new Set(ids);
     const duplicateIds = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
     const fragments = [...source.matchAll(/href=["']#([^"']+)["']/g)].map((match) => match[1]);
