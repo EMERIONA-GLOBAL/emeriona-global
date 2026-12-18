@@ -12,18 +12,18 @@ export function auditHtmlLinks(root, budgets = { html: 100_000, singleAsset: 100
   for (const file of htmlFiles) {
     const fullPath = join(root, file);
     const source = readFileSync(fullPath, "utf8");
-    const ids = [...source.matchAll(/\\bid=["']([^"']+)["']/g)].map((match) => match[1]);
+    const ids = [...source.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]);
     const idSet = new Set(ids);
     const duplicateIds = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
     const fragments = [...source.matchAll(/href=["']#([^"']+)["']/g)].map((match) => match[1]);
     const missing = [...new Set(fragments.filter((fragment) => !idSet.has(fragment)))];
-    const htmlTag = source.match(/<html\\b([^>]*)>/i)?.[1] ?? "";
-    const title = source.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1]?.trim();
-    const hasDescription = /<meta\\b(?=[^>]*\\bname=["']description["'])(?=[^>]*\\bcontent=["'][^"']+["'])[^>]*>/i.test(source);
-    const imagesMissingAlt = [...source.matchAll(/<img\\b(?![^>]*\\balt=)[^>]*>/gi)].length;
+    const htmlTag = source.match(/<html\b([^>]*)>/i)?.[1] ?? "";
+    const title = source.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim();
+    const hasDescription = /<meta\b(?=[^>]*\bname=["']description["'])(?=[^>]*\bcontent=["'][^"']+["'])[^>]*>/i.test(source);
+    const imagesMissingAlt = [...source.matchAll(/<img\b(?![^>]*\balt=)[^>]*>/gi)].length;
     const bytes = statSync(fullPath).size;
 
-    if (!/\\blang=["'][^"']+["']/i.test(htmlTag)) issues.push({ file, type: "missing-html-lang" });
+    if (!/\blang=["'][^"']+["']/i.test(htmlTag)) issues.push({ file, type: "missing-html-lang" });
     if (!title) issues.push({ file, type: "missing-title" });
     if (!hasDescription) issues.push({ file, type: "missing-meta-description" });
     if (imagesMissingAlt) issues.push({ file, type: "image-missing-alt", value: String(imagesMissingAlt) });
@@ -33,7 +33,7 @@ export function auditHtmlLinks(root, budgets = { html: 100_000, singleAsset: 100
   }
 
   for (const file of files) {
-    if (!/\\.(css|js)$/.test(file)) continue;
+    if (!/\.(css|js)$/.test(file)) continue;
     const bytes = statSync(join(root, file)).size;
     if (bytes > budgets.singleAsset) issues.push({ file, type: "single-asset-budget-exceeded", value: String(bytes) });
     if (file.endsWith(".css")) cssBytes += bytes;
