@@ -35,3 +35,14 @@ test("fails when no HTML files are present", () => {
     assert.equal(result.issues[0]?.type, "no-html-files");
   });
 });
+
+test("scans nested HTML documents", () => {
+  fixture((root) => {
+    const nested = join(root, "nested");
+    mkdirSync(nested);
+    writeFileSync(join(nested, "page.html"), '<section id="nested"></section><a href="#nested">Go</a>');
+    const result = auditHtmlLinks(root);
+    assert.equal(result.htmlFiles.length, 1);
+    assert.deepEqual(result.issues, []);
+  });
+});
