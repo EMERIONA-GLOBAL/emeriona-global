@@ -7,6 +7,7 @@
 <meta property="og:title" content="EMERIONA GLOBAL™ — Empowerment • Elevation • Impact">
 <meta property="og:description" content="A global ecosystem for empowerment, innovation and impact.">
 <title>EMERIONA GLOBAL™ — Empowerment • Elevation • Impact</title>
+<link rel="icon" href="./assets/logo/emeriona-global-mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./styles.css">
 <link rel="stylesheet" href="./home-discovery.css?v=20261003-discovery-final">
 <link rel="stylesheet" href="./homepage-top.css?v=20261003-cover-visibility-final">
@@ -23,7 +24,7 @@
 </nav>
 <div class="header-tools"><a class="header-search" href="#discovery-page" aria-label="Go to EMERIONA Discovery">⌕ <span>Search</span></a><a class="header-register" href="#contact" aria-label="Register or create an EMERIONA GLOBAL account" title="Register"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5.5 20c.7-3.3 3-5.2 6.5-5.2"></path><path d="M19 8v5M16.5 10.5h5"></path></svg><span>Register</span></a><div class="language-control">
 <button class="language-button" id="language-button" type="button" aria-label="Open translation options" aria-expanded="false">AR <span>⌄</span></button>
-<div class="language-menu" id="language-menu" aria-label="Translation options">
+<div class="language-menu" id="language-menu" role="group" aria-label="Translation options">
 <div class="language-menu-title">Translate this page</div>
 <div id="google_translate_element"></div>
 </div>
@@ -68,7 +69,7 @@
 </section>
 
 <section id="discovery-page" class="home-discovery-final" aria-labelledby="gateway-title">
-  <div class="discovery-gateway" aria-label="EMERIONA Discovery Gateway">
+  <div id="discovery" class="discovery-gateway" role="region" aria-label="EMERIONA Discovery Gateway">
     <div class="gateway-glow gateway-glow-one" aria-hidden="true"></div><div class="gateway-glow gateway-glow-two" aria-hidden="true"></div>
     <div class="gateway-shell">
       <div class="gateway-copy">
@@ -84,14 +85,14 @@
           <input id="discovery-input" type="search" autocomplete="off" placeholder="Search products, services, solutions, projects, opportunities, knowledge..." aria-label="Search products, services, solutions, projects, opportunities, knowledge...">
           <button type="submit">Search <span>→</span></button>
         </form>
-        <div class="discovery-categories" role="tablist" aria-label="Discovery categories">
-          <button type="button" class="active" data-discovery-category="all" role="tab" aria-selected="true">All</button>
-          <button type="button" data-discovery-category="products" role="tab" aria-selected="false">Products</button>
-          <button type="button" data-discovery-category="services" role="tab" aria-selected="false">Services</button>
-          <button type="button" data-discovery-category="solutions" role="tab" aria-selected="false">Solutions</button>
-          <button type="button" data-discovery-category="projects" role="tab" aria-selected="false">Projects</button>
-          <button type="button" data-discovery-category="opportunities" role="tab" aria-selected="false">Opportunities</button>
-          <button type="button" data-discovery-category="knowledge" role="tab" aria-selected="false">Knowledge</button>
+        <div class="discovery-categories" role="group" aria-label="Discovery categories">
+          <button type="button" class="active" data-discovery-category="all" aria-pressed="true">All</button>
+          <button type="button" data-discovery-category="products" aria-pressed="false">Products</button>
+          <button type="button" data-discovery-category="services" aria-pressed="false">Services</button>
+          <button type="button" data-discovery-category="solutions" aria-pressed="false">Solutions</button>
+          <button type="button" data-discovery-category="projects" aria-pressed="false">Projects</button>
+          <button type="button" data-discovery-category="opportunities" aria-pressed="false">Opportunities</button>
+          <button type="button" data-discovery-category="knowledge" aria-pressed="false">Knowledge</button>
         </div>
         <div class="gateway-results" id="discovery-results" aria-live="polite"><div class="gateway-empty"><strong>Choose a pathway or search the ecosystem.</strong><span>Commercial results appear only when real catalog entities are available.</span></div></div>
       </div>
@@ -152,7 +153,7 @@
       <div class="digital-discovery-box"><strong>Discover → Understand → Connect</strong><span>Search, guided discovery, recommendations and intelligent routing connect needs to the right digital pathway.</span><a href="#discovery">Open EMERIONA DISCOVERY →</a></div>
     </div>
 
-    <div class="digital-architecture" aria-label="EMERIONA Digital architecture">
+    <div class="digital-architecture" role="region" aria-label="EMERIONA Digital architecture">
       <div class="digital-architecture-head"><div><span>ARCHITECTURE</span><h3>One digital world. Multiple connected paths.</h3></div><p>The architecture is complete from day one. Commercial inventory is activated only when real, approved content exists.</p></div>
       <div class="digital-architecture-map">
         <div class="digital-node"><small>DISCOVERY</small><strong>Digital Discovery</strong></div>
@@ -269,7 +270,7 @@
       <div class="section-label"><span>05</span><p class="eyebrow">EMERIONA GLOBAL • MARKET</p></div>
       <h2 id="market-center-title"><span>EMERIONA</span> MARKET CENTER</h2>
       <p class="market-hero-lead">The commercial center of the EMERIONA GLOBAL ecosystem — bringing together products, services, solutions, offers and partner offerings in one connected market experience.</p>
-      <div class="market-quick-links" aria-label="Market entry points">
+      <div class="market-quick-links" role="group" aria-label="Market entry points">
         <a href="#market-products" data-market-filter="products">Products</a>
         <a href="#market-services" data-market-filter="services">Services</a>
         <a href="#market-solutions" data-market-filter="solutions">Solutions</a>
