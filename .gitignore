@@ -1,0 +1,14 @@
+# Dependencies and generated output
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.wrangler/
+
+# Local environment and provider credentials
+.env
+.env.*
+!.env.example
+providers.json
+**/providers.json
