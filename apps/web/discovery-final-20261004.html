@@ -8,6 +8,7 @@
 <meta property="og:title" content="EMERIONA DISCOVERY — One Search. Connected Paths.">
 <meta property="og:description" content="Discover and connect to real pathways across the EMERIONA GLOBAL ecosystem.">
 <title>EMERIONA DISCOVERY — One Search. Connected Paths.</title>
+<link rel="icon" href="./assets/logo/emeriona-global-mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./styles.css">
 <link rel="stylesheet" href="./homepage-top.css?v=20260927-discovery-page-v1">
 <link rel="stylesheet" href="./discovery-page-final.css?v=20261004-final-v1">
@@ -25,7 +26,7 @@
   <div class="header-tools">
     <a class="header-search" href="./discovery.html" aria-label="Go to EMERIONA Discovery">⌕ <span>Search</span></a>
     <a class="header-register" href="./index.html#contact" aria-label="Register or create an EMERIONA GLOBAL account" title="Register"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5.5 20c.7-3.3 3-5.2 6.5-5.2"></path><path d="M19 8v5M16.5 10.5h5"></path></svg><span>Register</span></a>
-    <div class="language-control"><button class="language-button" id="language-button" type="button" aria-label="Open translation options" aria-expanded="false">AR <span>⌄</span></button><div class="language-menu" id="language-menu" aria-label="Translation options"><div class="language-menu-title">Translate this page</div><div id="google_translate_element"></div></div></div>
+    <div class="language-control"><button class="language-button" id="language-button" type="button" aria-label="Open translation options" aria-expanded="false">AR <span>⌄</span></button><div class="language-menu" id="language-menu" role="group" aria-label="Translation options"><div class="language-menu-title">Translate this page</div><div id="google_translate_element"></div></div></div>
     <a class="header-cta" href="./index.html#contact">Connect</a>
     <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-controls="primary-nav" aria-expanded="false"><span></span><span></span><span></span></button>
   </div>
@@ -42,7 +43,7 @@
       <p class="gateway-lead">Explore products, services, solutions, projects, opportunities and knowledge within the EMERIONA GLOBAL ecosystem.</p>
     </div>
 
-    <div class="gateway-visual" aria-label="Connected discovery ecosystem visual">
+    <div class="gateway-visual" role="img" aria-label="Connected discovery ecosystem visual">
       <div class="gateway-visual-aura" aria-hidden="true"></div>
     </div>
 
@@ -52,14 +53,14 @@
         <input id="discovery-input" type="search" autocomplete="off" placeholder="Search products, services, solutions, projects, opportunities, knowledge..." aria-label="What are you looking for?">
         <button type="submit">Search <span>→</span></button>
       </form>
-      <div class="discovery-categories" role="tablist" aria-label="Discovery categories">
-        <button type="button" class="active" data-discovery-category="all" role="tab" aria-selected="true">All</button>
-        <button type="button" data-discovery-category="products" role="tab" aria-selected="false">Products</button>
-        <button type="button" data-discovery-category="services" role="tab" aria-selected="false">Services</button>
-        <button type="button" data-discovery-category="solutions" role="tab" aria-selected="false">Solutions</button>
-        <button type="button" data-discovery-category="projects" role="tab" aria-selected="false">Projects</button>
-        <button type="button" data-discovery-category="opportunities" role="tab" aria-selected="false">Opportunities</button>
-        <button type="button" data-discovery-category="knowledge" role="tab" aria-selected="false">Knowledge</button>
+      <div class="discovery-categories" role="group" aria-label="Discovery categories">
+        <button type="button" class="active" data-discovery-category="all" aria-pressed="true">All</button>
+        <button type="button" data-discovery-category="products" aria-pressed="false">Products</button>
+        <button type="button" data-discovery-category="services" aria-pressed="false">Services</button>
+        <button type="button" data-discovery-category="solutions" aria-pressed="false">Solutions</button>
+        <button type="button" data-discovery-category="projects" aria-pressed="false">Projects</button>
+        <button type="button" data-discovery-category="opportunities" aria-pressed="false">Opportunities</button>
+        <button type="button" data-discovery-category="knowledge" aria-pressed="false">Knowledge</button>
       </div>
       <div class="gateway-results" id="discovery-results" aria-live="polite"><div class="gateway-empty"><strong>Choose a pathway or search the ecosystem.</strong><span>Commercial results appear only when real catalog entities are available.</span></div></div>
     </div>
