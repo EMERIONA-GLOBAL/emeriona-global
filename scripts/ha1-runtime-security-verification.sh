@@ -49,4 +49,19 @@ INSERT INTO auth_principal_roles(tenant_id,principal_id,role_id) VALUES ('ha1-te
 SQL
 
 npx wrangler d1 execute emeriona-global-db --local --persist-to "$PERSIST" --config wrangler.jsonc --file /tmp/ha1-local-seed.sql
+
+assert_query() {
+  local query="$1"
+  local expected="$2"
+  npx wrangler d1 execute emeriona-global-db --local --persist-to "$PERSIST" --config wrangler.jsonc --json --command "$query" | jq -e ".[0].results[0].ok == $expected" >/dev/null
+}
+
+assert_query "SELECT COUNT(*) AS ok FROM auth_sessions s JOIN auth_identities i ON i.id=s.identity_id AND i.tenant_id=s.tenant_id AND i.status='ACTIVE' JOIN auth_principals p ON p.id=i.principal_id AND p.tenant_id=i.tenant_id AND p.status='ACTIVE' JOIN tenants t ON t.id=s.tenant_id AND t.status='ACTIVE' WHERE s.token_hash='$VALID_HASH' AND s.status='ACTIVE' AND s.expires_at>strftime('%Y-%m-%dT%H:%M:%fZ','now')" 1
+assert_query "SELECT COUNT(*) AS ok FROM auth_sessions s WHERE s.token_hash='$EXPIRED_HASH' AND s.status='ACTIVE' AND s.expires_at>strftime('%Y-%m-%dT%H:%M:%fZ','now')" 0
+assert_query "SELECT COUNT(*) AS ok FROM auth_sessions s JOIN auth_identities i ON i.id=s.identity_id AND i.tenant_id=s.tenant_id AND i.status='ACTIVE' JOIN auth_principals p ON p.id=i.principal_id AND p.tenant_id=i.tenant_id AND p.status='ACTIVE' WHERE s.token_hash='$SUSPENDED_HASH' AND s.status='ACTIVE'" 0
+assert_query "SELECT COUNT(*) AS ok FROM auth_principal_roles pr JOIN auth_roles r ON r.id=pr.role_id AND r.tenant_id=pr.tenant_id AND r.status='ACTIVE' JOIN auth_role_permissions rp ON rp.role_id=r.id AND rp.tenant_id=r.tenant_id JOIN auth_permissions p ON p.id=rp.permission_id AND p.tenant_id=rp.tenant_id WHERE pr.tenant_id='ha1-tenant-b' AND pr.principal_id='ha1-principal-b' AND p.permission='catalog.product.update'" 1
+assert_query "SELECT COUNT(*) AS ok FROM auth_principal_roles pr JOIN auth_roles r ON r.id=pr.role_id AND r.tenant_id=pr.tenant_id AND r.status='ACTIVE' JOIN auth_role_permissions rp ON rp.role_id=r.id AND rp.tenant_id=r.tenant_id JOIN auth_permissions p ON p.id=rp.permission_id AND p.tenant_id=rp.tenant_id WHERE pr.tenant_id='ha1-tenant-b' AND pr.principal_id='ha1-principal-unauth' AND p.permission='catalog.product.update'" 0
+
+echo "local-d1: active-session, expiry, suspended-principal and permission-boundary assertions passed"
+
 npx tsx scripts/ha1-runtime-security-verification.ts
