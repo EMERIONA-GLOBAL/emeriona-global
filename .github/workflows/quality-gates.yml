@@ -30,3 +30,7 @@ jobs:
         run: npm run build
       - name: Web Build
         run: npm run build --workspace=@emeriona-global/web
+      - name: Proof HTML
+        uses: anishathalye/proof-html@v2.2.5
+        with:
+          directory: ./apps/web
