@@ -24,4 +24,5 @@ jobs:
           name: emeriona-web-lighthouse
           path: .lighthouseci
           if-no-files-found: ignore
+          include-hidden-files: true
           retention-days: 14
