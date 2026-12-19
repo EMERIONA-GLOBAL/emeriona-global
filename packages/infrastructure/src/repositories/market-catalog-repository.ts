@@ -28,9 +28,10 @@ export class D1MarketCatalogRepository implements MarketCatalogRepositoryPortV1 
          JOIN catalogs c ON c.id=p.catalog_id AND c.tenant_id=p.tenant_id AND c.status='PUBLISHED'
          LEFT JOIN partners pa ON pa.id=p.partner_id AND pa.tenant_id=p.tenant_id AND pa.status='VERIFIED'
          WHERE p.tenant_id=? AND p.status='PUBLISHED' AND (p.partner_id IS NULL OR pa.id IS NOT NULL)
+           AND (? != 'partners' OR p.partner_id IS NOT NULL)
            AND (? IS NULL OR lower(p.name) LIKE ?)
          ORDER BY p.created_at DESC LIMIT ?`,
-        [this.tenantId, search, search, limit],
+        [this.tenantId, filter, search, search, limit],
       );
       rows.push(...productRows.map(row => ({ id: String(row.id), type: "product" as const, name: String(row.name), status: "PUBLISHED" as const, partner: String(row.partner), isNew: Date.now() - Date.parse(String(row.created_at)) < 30 * 86400000 })));
     }
@@ -42,9 +43,10 @@ export class D1MarketCatalogRepository implements MarketCatalogRepositoryPortV1 
          JOIN catalogs c ON c.id=s.catalog_id AND c.tenant_id=s.tenant_id AND c.status='PUBLISHED'
          LEFT JOIN partners pa ON pa.id=s.partner_id AND pa.tenant_id=s.tenant_id AND pa.status='VERIFIED'
          WHERE s.tenant_id=? AND s.status='PUBLISHED' AND (s.partner_id IS NULL OR pa.id IS NOT NULL)
+           AND (? != 'partners' OR s.partner_id IS NOT NULL)
            AND (? IS NULL OR lower(s.name) LIKE ?)
          ORDER BY s.created_at DESC LIMIT ?`,
-        [this.tenantId, search, search, limit],
+        [this.tenantId, filter, search, search, limit],
       );
       rows.push(...serviceRows.map(row => ({ id: String(row.id), type: "service" as const, name: String(row.name), status: "PUBLISHED" as const, partner: String(row.partner), isNew: Date.now() - Date.parse(String(row.created_at)) < 30 * 86400000 })));
     }
