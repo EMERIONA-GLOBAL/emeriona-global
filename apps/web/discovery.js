@@ -85,7 +85,7 @@
 
   const runCategory=async key=>{
     const label=key==='all'?'':key;
-    categoryButtons.forEach(b=>b.classList.toggle('active',b.dataset.discoveryCategory===key));
+    categoryButtons.forEach(b=>{const active=b.dataset.discoveryCategory===key;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
     results.innerHTML='<div class="discovery-loading">Searching live Market entities and connected ecosystem pathways…</div>';
     let catalog=[];
     try{
