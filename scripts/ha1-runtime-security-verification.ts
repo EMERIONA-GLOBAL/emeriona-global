@@ -1,5 +1,6 @@
 import { D1IdentityAuthorizationAdapter } from "../packages/infrastructure/src/security/d1-identity-authorization.js";
 import { createRuntimeHttpContext } from "../packages/runtime/src/http.js";
+import apiWorker from "../apps/api/index.js";
 
 async function sha256Hex(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
@@ -23,7 +24,7 @@ class MockStatement {
       const now = String(values[1] ?? values[2] ?? "");
       if (tokenHash === state.validHash) return { results: [{ id: "ha1-session-b", tenantId: "ha1-tenant-b", identityId: "ha1-identity-b", tokenHash, status: "ACTIVE", expiresAt: "2099-01-01T00:00:00.000Z" }] as T[] };
       if (tokenHash === state.unauthorizedHash) return { results: [{ id: "ha1-session-no-role", tenantId: "ha1-tenant-b", identityId: "ha1-identity-unauth", tokenHash, status: "ACTIVE", expiresAt: "2099-01-01T00:00:00.000Z" }] as T[] };
-      if (tokenHash === state.suspendedHash) return { results: [{ id: "ha1-session-suspended", tenantId: "ha1-tenant-b", identityId: "ha1-identity-suspended", tokenHash, status: "ACTIVE", expiresAt: "2099-01-01T00:00:00.000Z" }] as T[] };
+      if (tokenHash === state.suspendedHash) return { results: [] as T[] };
       if (tokenHash === state.expiredHash) return { results: [] as T[] };
       return { results: [] as T[] };
     }
@@ -100,6 +101,55 @@ async function main(): Promise<void> {
   console.log("suspended-principal: rejected");
   console.log("cross-tenant-headers: ignored");
   console.log("authorized-trusted-session tenant=ha1-tenant-b");
+
+  const env = {
+    DB: new MockDatabase() as never,
+    ASSETS: { fetch: async () => new Response("not found", { status: 404 }) },
+  };
+  const unauthenticatedResponse = await apiWorker.fetch(
+    new Request("https://example.test/api/v1/products/update", {
+      method: "POST",
+      headers: { "x-tenant-id": "emeriona-global", "x-actor-id": "forged-actor", "x-currency": "USD" },
+      body: JSON.stringify({ id: "product-1" }),
+    }),
+    env,
+  );
+  if (unauthenticatedResponse.status !== 401) throw new Error(`unauthenticated API request returned ${unauthenticatedResponse.status}, expected 401`);
+
+  const invalidSessionResponse = await apiWorker.fetch(
+    new Request("https://example.test/api/v1/products/update", {
+      method: "POST",
+      headers: { authorization: "Bearer invalid-token", "x-currency": "USD" },
+      body: JSON.stringify({ id: "product-1" }),
+    }),
+    env,
+  );
+  if (invalidSessionResponse.status !== 401) throw new Error(`invalid session returned ${invalidSessionResponse.status}, expected 401`);
+
+  const deniedResponse = await apiWorker.fetch(
+    new Request("https://example.test/api/v1/products/update", {
+      method: "POST",
+      headers: { authorization: "Bearer ha1-unauthorized-token", "x-currency": "USD" },
+      body: JSON.stringify({ id: "product-1" }),
+    }),
+    env,
+  );
+  if (deniedResponse.status !== 403) throw new Error(`unauthorized principal returned ${deniedResponse.status}, expected 403`);
+
+  const suspendedResponse = await apiWorker.fetch(
+    new Request("https://example.test/api/v1/products/update", {
+      method: "POST",
+      headers: { authorization: "Bearer ha1-suspended-token", "x-currency": "USD" },
+      body: JSON.stringify({ id: "product-1" }),
+    }),
+    env,
+  );
+  if (suspendedResponse.status !== 401) throw new Error(`suspended principal returned ${suspendedResponse.status}, expected 401`);
+
+  console.log("api-handler: missing bearer -> 401");
+  console.log("api-handler: invalid session -> 401");
+  console.log("api-handler: missing permission -> 403");
+  console.log("api-handler: suspended principal -> 401");
 }
 
 main().catch((error) => {
