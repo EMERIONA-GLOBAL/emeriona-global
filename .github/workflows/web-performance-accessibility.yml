@@ -10,12 +10,17 @@ permissions:
 jobs:
   lighthouse:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run Lighthouse against isolated static web build
+      - name: Verify live Cloudflare preview and D1-backed Market API
+        env:
+          MARKET_PREVIEW_URL: https://execution-phase-6-market-center-world-emerionaglobal.emerionaglobal.workers.dev
+        run: bash scripts/market-preview-api-smoke.sh
+      - name: Run Lighthouse against live Cloudflare preview routes
         run: npx --yes @lhci/cli@0.15.1 autorun --config=.lighthouserc.json
       - name: Upload Lighthouse reports
         if: always()
