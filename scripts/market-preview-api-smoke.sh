@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BASE="${MARKET_PREVIEW_URL:-https://execution-phase-6-market-center-world-emerionaglobal.emerionaglobal.workers.dev}"
+BASE="${MARKET_PREVIEW_URL:-https://execution-phase-6-market-center-world-emeriona-global.emerionaglobal.workers.dev}"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
