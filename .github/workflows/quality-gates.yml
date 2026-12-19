@@ -2,9 +2,9 @@ name: EMERIONA GLOBAL Quality Gates
 
 on:
   push:
-    branches: [main, 'architecture/**', 'security/**']
+    branches: [main, 'architecture/**', 'security/**', 'execution/**']
   pull_request:
-    branches: [main]
+    branches: [main, 'execution/**']
   workflow_dispatch:
 
 permissions:
