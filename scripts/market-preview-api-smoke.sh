@@ -24,8 +24,13 @@ if [[ "$READY" != "1" ]]; then
   exit 1
 fi
 
+curl -fsS "$BASE/" -o "$TMP/home.html"
+grep -q 'href="./market-center/"' "$TMP/home.html"
 grep -q 'rel="canonical" href="https://emeriona-global.emerionaglobal.workers.dev/market-center/"' "$TMP/market.html"
 grep -q 'assets/logo/emeriona-global-mark.svg' "$TMP/market.html"
+curl -sSI "$BASE/market-center/" -o "$TMP/preview-headers.txt"
+grep -Eiq '^x-robots-tag:[[:space:]]*noindex' "$TMP/preview-headers.txt"
+echo "PASS: Cloudflare preview is protected from search indexing."
 
 for filter in all products services offers partners; do
   curl -fsS --get --data-urlencode "filter=$filter" --data-urlencode "limit=100" "$BASE/api/v1/market/catalog" -o "$TMP/$filter.json"
