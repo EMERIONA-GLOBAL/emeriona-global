@@ -21,22 +21,16 @@ export const DEFAULT_RUNTIME_POLICY: RuntimePolicy = {
   retryLimit: 0,
 };
 
-function optionalHeader(request: Request, name: string): string | undefined {
-  const value = request.headers.get(name)?.trim();
-  return value || undefined;
-}
-
 export function createRuntimeHttpContext(input: RuntimeHttpRequest): RuntimeHttpContext {
   const { request, service, environment, version, defaultTenantId } = input;
-  const tenantId = optionalHeader(request, 'x-tenant-id') || defaultTenantId;
-  if (!tenantId) throw new Error('x-tenant-id is required');
+  const tenantId = defaultTenantId;
+  if (!tenantId) throw new Error('A trusted tenant context is required');
   const requestId = request.headers.get('x-request-id')?.trim() || crypto.randomUUID();
   const correlationId = request.headers.get('x-correlation-id')?.trim() || requestId;
-  const actorId = request.headers.get('x-actor-id')?.trim() || undefined;
   const locale = request.headers.get('accept-language')?.split(',')[0]?.trim() || undefined;
   const timezone = request.headers.get('x-timezone')?.trim() || undefined;
 
-  return { tenantId, service, environment, version, correlationId, requestId, actorId, locale, timezone };
+  return { tenantId, service, environment, version, correlationId, requestId, locale, timezone };
 }
 
 export function validateRuntimeHttpPolicy(request: Request, policy: RuntimePolicy = DEFAULT_RUNTIME_POLICY): void {
