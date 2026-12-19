@@ -5,6 +5,6 @@
   "description": "EMERIONA GLOBAL institutional web experience",
   "type": "module",
   "scripts": {
-    "build": "node -e \"import('node:fs').then(({existsSync}) => { for (const file of ['index.html', 'styles.css']) { if (!existsSync(file)) throw new Error('Missing required web file: ' + file); } console.log('EMERIONA GLOBAL web build ready.'); })\""
+    "build": "node -e \"import('node:fs').then(({existsSync}) => { for (const file of ['index.html', 'styles.css', 'market-center.css', 'market-center.js', 'market-center/index.html']) { if (!existsSync(file)) throw new Error('Missing required web file: ' + file); } console.log('EMERIONA GLOBAL web build ready, including Market Center World.'); })\""
   }
 }
