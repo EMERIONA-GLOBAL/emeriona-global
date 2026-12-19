@@ -5,17 +5,57 @@
       "numberOfRuns": 1,
       "settings": {
         "preset": "desktop"
-      }
+      },
+      "url": [
+        "http://localhost:8080/",
+        "http://localhost:8080/market-center/",
+        "http://localhost:8080/discovery.html"
+      ]
     },
     "assert": {
       "assertions": {
-        "categories:performance": ["error", { "minScore": 0.5 }],
-        "categories:accessibility": ["error", { "minScore": 0.7 }],
-        "categories:best-practices": ["error", { "minScore": 0.7 }],
-        "categories:seo": ["error", { "minScore": 0.7 }],
-        "largest-contentful-paint": ["error", { "maxNumericValue": 4000 }],
-        "cumulative-layout-shift": ["error", { "maxNumericValue": 0.25 }],
-        "total-blocking-time": ["error", { "maxNumericValue": 500 }]
+        "categories:performance": [
+          "error",
+          {
+            "minScore": 0.5
+          }
+        ],
+        "categories:accessibility": [
+          "error",
+          {
+            "minScore": 0.7
+          }
+        ],
+        "categories:best-practices": [
+          "error",
+          {
+            "minScore": 0.7
+          }
+        ],
+        "categories:seo": [
+          "error",
+          {
+            "minScore": 0.7
+          }
+        ],
+        "largest-contentful-paint": [
+          "error",
+          {
+            "maxNumericValue": 4000
+          }
+        ],
+        "cumulative-layout-shift": [
+          "error",
+          {
+            "maxNumericValue": 0.25
+          }
+        ],
+        "total-blocking-time": [
+          "error",
+          {
+            "maxNumericValue": 500
+          }
+        ]
       }
     },
     "upload": {
