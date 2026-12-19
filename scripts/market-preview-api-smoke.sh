@@ -24,8 +24,9 @@ for attempt in {1..60}; do
      grep -q "EMERIONA MARKET CENTER" "$TMP/market.html" &&
      curl --connect-timeout 5 --max-time 10 -fsS --get --data-urlencode "filter=all" --data-urlencode "limit=5" "$BASE/api/v1/market/catalog" -o "$TMP/catalog.json" 2>/dev/null &&
      jq -e '.data.items | type == "array"' "$TMP/catalog.json" >/dev/null 2>&1; then
-    READY=1
-    break
+      READY=1
+      break
+    fi
   fi
   echo "Preview not ready on attempt $attempt/60; retrying in 10 seconds."
   sleep 10
