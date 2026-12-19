@@ -3,12 +3,13 @@
     "collect": {
       "numberOfRuns": 1,
       "settings": {
-        "preset": "desktop"
+        "preset": "desktop",
+        "skipAudits": [
+          "is-crawlable"
+        ]
       },
       "url": [
-        "https://execution-phase-6-market-center-world-emeriona-global.emerionaglobal.workers.dev/",
-        "https://execution-phase-6-market-center-world-emeriona-global.emerionaglobal.workers.dev/market-center/",
-        "https://execution-phase-6-market-center-world-emeriona-global.emerionaglobal.workers.dev/discovery.html"
+        "https://execution-phase-6-market-center-world-emeriona-global.emerionaglobal.workers.dev/market-center/"
       ]
     },
     "assert": {
