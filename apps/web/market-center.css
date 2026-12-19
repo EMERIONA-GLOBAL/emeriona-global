@@ -64,3 +64,34 @@
   .mc-section-head.compact{align-items:flex-start;flex-direction:column}
   .market-item-detail-panel{padding:27px 20px}
 }
+
+/* WCAG AA contrast corrections for light Market Center surfaces */
+.market-center-world .mc-section-head>div>span,
+.market-center-world .mc-section-head p,
+.market-center-world .mc-section-head h3 em,
+.market-center-world .mc-section-head>p,
+.market-center-world .mc-section-head.compact label,
+.market-center-world .mc-journey>div>span,
+.market-center-world .mc-journey p,
+.market-center-world .mc-journey-flow b span,
+.market-center-world .mc-journey-flow i,
+.market-center-world .mc-seller>div>span,
+.market-center-world .mc-seller p,
+.market-center-world .mc-level:not(.mc-level-actors) .mc-level-kicker,
+.market-center-world .mc-feature-card:not(.mc-feature-card-dark) span,
+.market-center-world .mc-feature-card:not(.mc-feature-card-dark) p,
+.market-center-world .mc-category:not(.mc-category-dark) i,
+.market-center-world .mc-category:not(.mc-category-dark) .mc-cat-icon,
+.market-center-world .market-card-body small,
+.market-center-world .market-card-body p,
+.market-center-world .market-card-meta span {
+  color: #80652f;
+}
+.market-center-world .mc-section-head>p,
+.market-center-world .mc-journey p,
+.market-center-world .mc-seller p,
+.market-center-world .mc-category:not(.mc-category-dark) small,
+.market-center-world .market-card-body p,
+.market-center-world .market-card-meta span {
+  color: #58656e;
+}
