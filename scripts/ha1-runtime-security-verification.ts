@@ -1,6 +1,6 @@
 import { D1IdentityAuthorizationAdapter } from "../packages/infrastructure/src/security/d1-identity-authorization.js";
 import { createRuntimeHttpContext } from "../packages/runtime/src/http.js";
-import apiWorker from "../apps/api/index.js";
+import apiWorker from "../apps/api/handler.js";
 
 async function sha256Hex(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
