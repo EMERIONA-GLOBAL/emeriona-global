@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  issues: read
 
 jobs:
   lighthouse:
@@ -18,6 +19,9 @@ jobs:
           node-version: 22
       - name: Verify live Cloudflare preview and D1-backed Market API
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MARKET_PREVIEW_PR: ${{ github.event.pull_request.number }}
+          MARKET_PREVIEW_SHA: ${{ github.event.pull_request.head.sha }}
           MARKET_PREVIEW_URL: https://execution-phase-6-market-center-world-emeriona-global.emerionaglobal.workers.dev
         run: bash scripts/market-preview-api-smoke.sh
       - name: Run Lighthouse against live Cloudflare preview routes
