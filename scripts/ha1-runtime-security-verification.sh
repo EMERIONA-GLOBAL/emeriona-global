@@ -37,7 +37,7 @@ cat > "$WRANGLER_CONFIG" <<'JSON'
 JSON
 
 echo "Applying ${#MIGRATIONS[@]} committed migrations to a fresh local D1 database."
-npx wrangler d1 migrations apply emeriona-global-db --local --persist-to "$PERSIST" --config "$WRANGLER_CONFIG" --yes
+npx wrangler d1 migrations apply emeriona-global-db --local --persist-to "$PERSIST" --config "$WRANGLER_CONFIG" --force
 
 VALID_TOKEN="ha1-valid-token"
 UNAUTHORIZED_TOKEN="ha1-unauthorized-token"
