@@ -22,6 +22,18 @@ async function checkActiveTenant(db: D1DatabaseLike, tenantId: string): Promise<
   const result = await db.prepare("SELECT id FROM tenants WHERE id = ? AND status = 'ACTIVE' LIMIT 1").bind(tenantId).all<{ id: string }>();
   return result.results.length > 0;
 }
+async function isPublicCatalogEntity(db: D1DatabaseLike, tenantId: string, kind: "product" | "service", id: string): Promise<boolean> {
+  const table = kind === "product" ? "products" : "services";
+  const result = await db.prepare(
+    `SELECT entity.id FROM ${table} entity
+     JOIN catalogs catalog ON catalog.id=entity.catalog_id AND catalog.tenant_id=entity.tenant_id AND catalog.status='PUBLISHED'
+     LEFT JOIN partners partner ON partner.id=entity.partner_id AND partner.tenant_id=entity.tenant_id AND partner.status='VERIFIED'
+     WHERE entity.id=? AND entity.tenant_id=? AND entity.status='PUBLISHED'
+       AND (entity.partner_id IS NULL OR partner.id IS NOT NULL)
+     LIMIT 1`
+  ).bind(id, tenantId).all<{ id: string }>();
+  return result.results.length > 0;
+}
 async function recordAuthorizationAudit(db: D1DatabaseLike, tenantId: string, useCaseId: string, correlationId: string, outcome: "SUCCEEDED" | "FAILED", metadata: Record<string, unknown>): Promise<void> {
   await db.prepare("INSERT INTO audit_events (id,tenant_id,use_case_id,correlation_id,outcome,metadata_json) VALUES (?,?,?,?,?,?)")
     .bind(crypto.randomUUID(), tenantId, useCaseId, correlationId, outcome, JSON.stringify(metadata))
@@ -40,6 +52,10 @@ if (request.method === "GET" && (path === "/api/v1/products/query" || path === "
   const id = url.searchParams.get("id")?.trim();
   if (!id) return errorResponse("use_case_failed", "Catalog entity id is required", 400, requestContext);
   if (!(await checkActiveTenant(env.DB, runtimeContext.tenantId))) return errorResponse("invalid_runtime_context", "Configured tenant is not active", 400, requestContext);
+  const entityKind = path === "/api/v1/products/query" ? "product" : "service";
+  if (!(await isPublicCatalogEntity(env.DB, runtimeContext.tenantId, entityKind, id))) {
+    return errorResponse("not_found", "Published catalog entity not found", 404, requestContext);
+  }
   const foundation = createFoundationRuntime(env.DB, { tenantId: runtimeContext.tenantId, currency: "USD", correlationId: runtimeContext.correlationId, authorize: async (requestedUseCase) => requestedUseCase === useCaseId });
   try {
     const result = await foundation.execute<unknown, unknown>({
