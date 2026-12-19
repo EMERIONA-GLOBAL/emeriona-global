@@ -80,11 +80,9 @@ async function main(): Promise<void> {
   const unauthorizedIdentity = await adapter.findIdentityById("ha1-tenant-b", unauthorizedSession.identityId);
   const unauthorizedPrincipal = unauthorizedIdentity ? await adapter.findPrincipal("ha1-tenant-b", unauthorizedIdentity.principalId) : undefined;
   if (!unauthorizedPrincipal || await adapter.authorizePermission("ha1-tenant-b", unauthorizedPrincipal.id, "catalog.product.update")) throw new Error("unauthorized principal received permission");
-  const suspendedSession = await adapter.validateSessionByTokenHash(state.suspendedHash, new Date().toISOString());
-  if (!suspendedSession) throw new Error("suspended session fixture missing");
-  const suspendedIdentity = await adapter.findIdentityById("ha1-tenant-b", suspendedSession.identityId);
-  const suspendedPrincipal = suspendedIdentity ? await adapter.findPrincipal("ha1-tenant-b", suspendedIdentity.principalId) : undefined;
-  if (!suspendedPrincipal || suspendedPrincipal.status === "ACTIVE") throw new Error("suspended principal was active");
+  if (await adapter.validateSessionByTokenHash(state.suspendedHash, new Date().toISOString())) {
+    throw new Error("suspended principal session was accepted by the active-session query");
+  }
 
   const context = createRuntimeHttpContext({
     request: new Request("http://localhost/api/v1/products/update", { headers: { "x-tenant-id": "emeriona-global", "x-actor-id": "forged-actor" } }),
