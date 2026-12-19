@@ -95,3 +95,9 @@
 .market-center-world .market-card-meta span {
   color: #58656e;
 }
+
+.market-center-world .mc-feature-card:not(.mc-feature-card-dark) small,
+.market-center-world .market-item-detail-meta span,
+.market-center-world .market-item-detail-relations>div span {
+  color: #58656e;
+}
