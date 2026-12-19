@@ -8,6 +8,41 @@
 
   const state = { filter: "all", query: "", sort: "featured", items: [], loading: false, error: "" };
   let requestController;
+  let previousFocus = null;
+  let detailRequestId = 0;
+
+  function closeDetails() {
+    detailRequestId += 1;
+    const panel = document.getElementById("mc-item-dialog");
+    if (panel) panel.classList.remove("open");
+    if (previousFocus && typeof previousFocus.focus === "function") previousFocus.focus();
+  }
+
+  document.addEventListener("keydown", event => {
+    const panel = document.getElementById("mc-item-dialog");
+    if (!panel?.classList.contains("open")) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeDetails();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const focusable = [...panel.querySelectorAll('button:not([disabled]):not([tabindex="-1"]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')];
+    if (!focusable.length) {
+      event.preventDefault();
+      panel.focus();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || !panel.contains(document.activeElement))) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
 
   const element = (tag, className, text) => {
     const node = document.createElement(tag);
@@ -108,19 +143,22 @@
       panel.setAttribute("aria-labelledby", "mc-detail-title");
       const backdrop = element("button", "market-item-detail-backdrop");
       backdrop.type = "button";
+      backdrop.tabIndex = -1;
       backdrop.setAttribute("aria-label", "Close details");
       const surface = element("div", "market-item-detail-panel");
       const close = element("button", "market-item-detail-close", "×");
       close.type = "button";
       close.setAttribute("aria-label", "Close details");
-      close.addEventListener("click", () => panel.classList.remove("open"));
-      backdrop.addEventListener("click", () => panel.classList.remove("open"));
+      close.addEventListener("click", closeDetails);
+      backdrop.addEventListener("click", closeDetails);
       const content = element("div");
       content.id = "mc-item-detail-content";
       surface.append(close, content);
       panel.append(backdrop, surface);
       document.body.append(panel);
     }
+    previousFocus = document.activeElement;
+    const currentDetailRequest = ++detailRequestId;
     const content = panel.querySelector("#mc-item-detail-content");
     content.replaceChildren();
     content.append(element("p", "eyebrow", "EMERIONA MARKET • LIVE ENTITY"));
@@ -132,6 +170,7 @@
     content.append(meta);
     content.append(element("p", "", "Loading the persisted catalog entity…"));
     panel.classList.add("open");
+    panel.querySelector(".market-item-detail-close")?.focus();
 
     if (item.type === "offer") {
       content.lastElementChild.textContent = "This offer is published in the live catalog. Detailed offer terms and transaction actions are not exposed by the current public entity-query API.";
@@ -141,6 +180,7 @@
       const endpoint = item.type === "product" ? "/api/v1/products/query?id=" : "/api/v1/services/query?id=";
       const response = await fetch(endpoint + encodeURIComponent(item.id), { headers: { accept: "application/json" } });
       const payload = await response.json();
+      if (currentDetailRequest !== detailRequestId || !panel.classList.contains("open")) return;
       if (!response.ok) throw new Error(payload?.error?.message || "Entity query failed.");
       const entity = payload?.data?.product || payload?.data?.service;
       const categories = Array.isArray(payload?.data?.categories) ? payload.data.categories : [];
@@ -163,6 +203,7 @@
       inquiry.href = "mailto:emeriona.global@gmail.com?subject=" + encodeURIComponent("Market inquiry: " + (entity?.name || item.name || item.id));
       content.append(inquiry);
     } catch (error) {
+      if (currentDetailRequest !== detailRequestId || !panel.classList.contains("open")) return;
       content.append(element("p", "", error instanceof Error ? error.message : "Entity details could not be loaded."));
     }
   }
