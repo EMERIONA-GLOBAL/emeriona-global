@@ -72,7 +72,8 @@
 
   async function load() {
     if (requestController) requestController.abort();
-    requestController = new AbortController();
+    const controller = new AbortController();
+    requestController = controller;
     state.loading = true;
     state.error = "";
     render();
@@ -81,16 +82,17 @@
       if (state.query.trim()) params.set("q", state.query.trim());
       const response = await fetch("/api/v1/market/catalog?" + params.toString(), {
         headers: { accept: "application/json" },
-        signal: requestController.signal
+        signal: controller.signal
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload?.error?.message || "Market catalog request failed.");
       state.items = Array.isArray(payload?.data?.items) ? payload.data.items : [];
     } catch (error) {
-      if (error?.name === "AbortError") return;
+      if (controller.signal.aborted || error?.name === "AbortError") return;
       state.items = [];
       state.error = error instanceof Error ? error.message : "Market catalog request failed.";
     } finally {
+      if (controller.signal.aborted) return;
       state.loading = false;
       render();
     }
