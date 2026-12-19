@@ -101,3 +101,14 @@
 .market-center-world .market-item-detail-relations>div span {
   color: #58656e;
 }
+
+/* Keep muted copy readable on dark cards and the live empty state. */
+.market-center-world .mc-category-dark small {
+  color: #aebbc2;
+}
+.market-center-world .market-empty span {
+  color: #58656e;
+}
+.market-center-world .mc-connected-map .mc-node {
+  color: #15232c;
+}
