@@ -48,19 +48,19 @@ for filter in all products services offers partners; do
   echo "PASS: live catalog filter '$filter' returns eligible, schema-valid records."
 done
 
-while IFS= read -r id; do
-  [[ -z "$id" ]] && continue
+mapfile -t product_ids < <(jq -r '.data.items[] | select(.type == "product") | .id' "$TMP/all.json" | head -n 5)
+for id in "${product_ids[@]}"; do
   curl -fsS --get --data-urlencode "id=$id" "$BASE/api/v1/products/query" -o "$TMP/product.json"
   jq -e --arg id "$id" '.data.product.id == $id and .data.product.status == "PUBLISHED" and (.data.categories | type == "array")' "$TMP/product.json" >/dev/null
   echo "PASS: published product detail '$id' resolves through the public entity API."
-done < <(jq -r '.data.items[] | select(.type == "product") | .id' "$TMP/all.json" | head -n 5)
+done
 
-while IFS= read -r id; do
-  [[ -z "$id" ]] && continue
+mapfile -t service_ids < <(jq -r '.data.items[] | select(.type == "service") | .id' "$TMP/all.json" | head -n 5)
+for id in "${service_ids[@]}"; do
   curl -fsS --get --data-urlencode "id=$id" "$BASE/api/v1/services/query" -o "$TMP/service.json"
   jq -e --arg id "$id" '.data.service.id == $id and .data.service.status == "PUBLISHED" and (.data.categories | type == "array")' "$TMP/service.json" >/dev/null
   echo "PASS: published service detail '$id' resolves through the public entity API."
-done < <(jq -r '.data.items[] | select(.type == "service") | .id' "$TMP/all.json" | head -n 5)
+done
 
 INVALID_STATUS="$(curl -sS -o "$TMP/invalid.json" -w '%{http_code}' --get --data-urlencode 'filter=not-a-market-filter' "$BASE/api/v1/market/catalog")"
 test "$INVALID_STATUS" = "400"
