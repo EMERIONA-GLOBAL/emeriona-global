@@ -1,0 +1,160 @@
+const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+
+const worldDefinitions = {
+  products: { geometry: "box", scale: [1.15, 1.15, 1.15], color: 0xd7ad42, accent: 0x4bc9e8 },
+  services: { geometry: "knot", scale: [1.05, 1.05, 1.05], color: 0x4cc9e7, accent: 0xe6bd55 },
+  platforms: { geometry: "stack", scale: [1.05, 1.05, 1.05], color: 0x4cc9e7, accent: 0xe6bd55 },
+  solutions: { geometry: "nodes", scale: [1.1, 1.1, 1.1], color: 0xe4b84e, accent: 0x5bd3e9 },
+  digital: { geometry: "core", scale: [1.1, 1.1, 1.1], color: 0x9c7cf0, accent: 0x54d5e7 },
+  experts: { geometry: "rings", scale: [1.1, 1.1, 1.1], color: 0xe4bd5c, accent: 0x5bd1e6 },
+  businesses: { geometry: "towers", scale: [1.1, 1.1, 1.1], color: 0x54c9e4, accent: 0xe6b94c },
+  partners: { geometry: "orbit", scale: [1.1, 1.1, 1.1], color: 0xe4bb52, accent: 0x5bcce7 },
+  offers: { geometry: "gift", scale: [1.1, 1.1, 1.1], color: 0xe8ba48, accent: 0x56cde7 },
+  opportunities: { geometry: "gateway", scale: [1.1, 1.1, 1.1], color: 0x54cde8, accent: 0xe8bd52 }
+};
+
+function makeMaterial(color, metalness = .72, roughness = .22) {
+  return new THREE.MeshStandardMaterial({ color, metalness, roughness, emissive: color, emissiveIntensity: .12 });
+}
+
+function buildWorldModel(kind) {
+  const config = worldDefinitions[kind] || worldDefinitions.products;
+  const group = new THREE.Group();
+  const gold = makeMaterial(config.color);
+  const cyan = makeMaterial(config.accent, .55, .25);
+  const darkGlass = new THREE.MeshPhysicalMaterial({ color: 0x0b3760, metalness: .35, roughness: .12, transmission: .22, transparent: true, opacity: .82 });
+  const add = (geometry, material, position = [0,0,0], scale = [1,1,1]) => {
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(...position); mesh.scale.set(...scale); group.add(mesh); return mesh;
+  };
+  const ring = (radius, tube, material, rotation = [Math.PI/2,0,0]) => {
+    const mesh = add(new THREE.TorusGeometry(radius, tube, 12, 96), material);
+    mesh.rotation.set(...rotation); return mesh;
+  };
+
+  switch (config.geometry) {
+    case "box":
+      add(new THREE.BoxGeometry(1.45,1.45,1.45), darkGlass);
+      add(new THREE.BoxGeometry(1.52,.07,1.52), gold, [0,.76,0]);
+      add(new THREE.BoxGeometry(1.52,.07,1.52), cyan, [0,-.76,0]);
+      ring(1.22,.025,gold,[.7,.3,.2]); break;
+    case "knot":
+      add(new THREE.TorusKnotGeometry(.72,.2,180,18,2,5), gold);
+      ring(1.15,.035,cyan,[.5,.4,.1]); break;
+    case "stack":
+      for (let i=0;i<3;i++) add(new THREE.BoxGeometry(1.5-i*.18,.22,1.25-i*.16), i%2?cyan:gold, [0,(i-1)*.48,0]);
+      add(new THREE.BoxGeometry(.12,1.55,.12), darkGlass); break;
+    case "nodes":
+      [[-.72,-.48,0],[.72,-.48,0],[0,.72,0]].forEach(p=>add(new THREE.SphereGeometry(.23,32,24),gold,p));
+      [[-.36,.12,0],[.36,.12,0],[0,-.1,.05]].forEach((p,i)=>add(new THREE.CylinderGeometry(.045,.045,.9,12),cyan,p,[1.57,0,i===0?-.65:i===1?.65:0]));
+      add(new THREE.OctahedronGeometry(.36,1),darkGlass,[0,0,.18]); break;
+    case "core":
+      add(new THREE.IcosahedronGeometry(.8,2),darkGlass);
+      ring(1.12,.045,cyan,[.2,.5,.1]); ring(.95,.025,gold,[1.2,.3,.5]);
+      add(new THREE.OctahedronGeometry(.22,1),gold,[0,0,0]); break;
+    case "rings":
+      add(new THREE.SphereGeometry(.5,48,32),darkGlass,[0,-.25,0]);
+      ring(.82,.045,gold,[.2,.4,.1]); ring(.98,.035,cyan,[1.2,.1,.3]);
+      add(new THREE.SphereGeometry(.18,24,16),gold,[0,1,0]); break;
+    case "towers":
+      [[-.55,.0,.0],[.25,.2,0],[.8,-.15,0]].forEach((p,i)=>add(new THREE.BoxGeometry(.42,1.25+i*.25,.48),i===1?cyan:darkGlass,[p[0],p[1],p[2]]));
+      ring(1.1,.025,gold,[Math.PI/2,0,0]); break;
+    case "orbit":
+      add(new THREE.SphereGeometry(.45,40,32),darkGlass);
+      [0,1,2].forEach(i=>ring(.9+i*.12,.035,i===1?gold:cyan,[.5+i*.55,.3+i*.2,.2]));
+      [[-.9,.2,0],[.85,-.2,0],[0,.95,.1]].forEach(p=>add(new THREE.SphereGeometry(.16,24,16),gold,p)); break;
+    case "gift":
+      add(new THREE.BoxGeometry(1.25,1.05,1.05),darkGlass);
+      add(new THREE.BoxGeometry(1.32,.16,1.12),gold);
+      add(new THREE.BoxGeometry(.18,1.16,1.16),cyan);
+      add(new THREE.TorusGeometry(.28,.075,12,32,Math.PI*1.8),gold,[0,.68,0]);
+      add(new THREE.TorusGeometry(.28,.075,12,32,Math.PI*1.8),gold,[.25,.68,0],[0,0,Math.PI]); break;
+    case "gateway":
+      add(new THREE.BoxGeometry(1.5,1.5,.18),darkGlass);
+      add(new THREE.BoxGeometry(.8,1.1,.24),makeMaterial(0x07182f),[0,-.2,.12]);
+      add(new THREE.TorusGeometry(.72,.06,12,64,Math.PI),gold,[0,0,0],[0,0,Math.PI]);
+      ring(1.18,.025,cyan,[Math.PI/2,0,0]); break;
+  }
+  group.scale.set(...config.scale);
+  return group;
+}
+
+async function startMarketWorld3D() {
+  let THREE;
+  try { THREE = await import(THREE_URL); }
+  catch (error) {
+    document.documentElement.classList.add("mc-3d-unavailable");
+    console.warn("Market 3D module could not load; static artwork remains available.", error);
+    return;
+  }
+
+  const targets = [
+    { host: document.querySelector(".mc-flagship-panorama"), kind: "hero" },
+    ...[...document.querySelectorAll(".mc-world-art")].map(host => ({
+      host,
+      kind: Object.keys(worldDefinitions).find(key => host.closest(".mc-world-card")?.classList.contains("mc-world-" + key)) || "products"
+    }))
+  ].filter(item => item.host);
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      observer.unobserve(entry.target);
+      const target = targets.find(item => item.host === entry.target);
+      if (target) createScene(target.host, target.kind);
+    });
+  }, { rootMargin: "180px 0px" });
+
+  targets.forEach(({host}) => {
+    host.classList.add("mc-3d-host");
+    observer.observe(host);
+  });
+
+  function createScene(host, kind) {
+    if (host.dataset.mc3dReady) return;
+    host.dataset.mc3dReady = "true";
+    const canvas = document.createElement("canvas");
+    canvas.className = "mc-3d-canvas";
+    canvas.setAttribute("aria-hidden", "true");
+    host.append(canvas);
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65));
+    renderer.setSize(host.clientWidth, host.clientHeight, false);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.25;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(kind === "hero" ? 37 : 42, host.clientWidth / Math.max(1,host.clientHeight), .1, 100);
+    camera.position.set(kind === "hero" ? 0 : 0, .15, kind === "hero" ? 5.5 : 4.2);
+    scene.add(new THREE.HemisphereLight(0xaadfff,0x07152e,2.0));
+    const key = new THREE.DirectionalLight(0xffd47a,3.2); key.position.set(3,4,5); scene.add(key);
+    const rim = new THREE.PointLight(0x28bdf0,30,10); rim.position.set(-3,1,2); scene.add(rim);
+    const model = new THREE.Group();
+    if (kind === "hero") {
+      const globe = new THREE.Mesh(new THREE.SphereGeometry(1.22,64,48),new THREE.MeshPhysicalMaterial({color:0x0c6aa4,metalness:.45,roughness:.22,transparent:true,opacity:.88,emissive:0x063b78,emissiveIntensity:.55}));
+      model.add(globe);
+      const wire = new THREE.Mesh(new THREE.SphereGeometry(1.245,28,20),new THREE.MeshBasicMaterial({color:0x72dcff,wireframe:true,transparent:true,opacity:.32})); model.add(wire);
+      for(let i=0;i<3;i++){const orbit=new THREE.Mesh(new THREE.TorusGeometry(1.58+i*.12,.018,10,120),makeMaterial(i===1?0xe9c15b:0x4bcbea));orbit.rotation.set(.7+i*.5,.3+i*.4,.2);model.add(orbit);}
+      const buildingMat=makeMaterial(0xe5bb50);
+      for(let i=0;i<9;i++){const h=.35+((i*17)%7)*.12;const b=new THREE.Mesh(new THREE.BoxGeometry(.13,h,.13),i%2?makeMaterial(0x4bc9e8):buildingMat);b.position.set(Math.cos(i*.7)*2.0,-.8+h/2,Math.sin(i*.7)*.55);model.add(b);}
+      model.scale.setScalar(.82);
+    } else model.add(buildWorldModel(kind));
+    scene.add(model);
+    let dragging=false, lastX=0,lastY=0, velocityX=.002,velocityY=.001;
+    canvas.addEventListener("pointerdown",e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
+    canvas.addEventListener("pointermove",e=>{if(!dragging)return;velocityY+=(e.clientX-lastX)*.0009;velocityX+=(e.clientY-lastY)*.0009;lastX=e.clientX;lastY=e.clientY;});
+    const stop=()=>dragging=false;
+    canvas.addEventListener("pointerup",stop);canvas.addEventListener("pointercancel",stop);
+    let frame=0,visible=true;
+    const visibility=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;});
+    visibility.observe(host);
+    const resize=new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);});
+    resize.observe(host);
+    const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function animate(){if(!host.isConnected){resize.disconnect();visibility.disconnect();renderer.dispose();return;}if(visible){if(!reduced&&!dragging){model.rotation.y+=.0025+velocityY;model.rotation.x=Math.max(-.35,Math.min(.35,model.rotation.x+velocityX*.15));velocityX*=.97;velocityY*=.97;}renderer.render(scene,camera);}frame=requestAnimationFrame(animate);}
+    animate();
+  }
+}
+
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",startMarketWorld3D,{once:true});
+else startMarketWorld3D();
