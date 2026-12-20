@@ -22,7 +22,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MARKET_PREVIEW_PR: ${{ github.event.pull_request.number }}
           MARKET_PREVIEW_SHA: ${{ github.event.pull_request.head.sha }}
-          MARKET_PREVIEW_URL: https://execution-phase-6-market-center-world-emeriona-global.emerionaglobal.workers.dev
+          MARKET_PREVIEW_URL: https://execution-phase-7-market-world-visual-rebuild-emerionaglobal.emerionaglobal.workers.dev
         run: bash scripts/market-preview-api-smoke.sh
       - name: Run Lighthouse against live Cloudflare preview routes
         run: npx --yes @lhci/cli@0.15.1 autorun --config=.lighthouserc.json
