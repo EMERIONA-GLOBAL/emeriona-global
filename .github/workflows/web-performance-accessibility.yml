@@ -26,6 +26,8 @@ jobs:
         run: bash scripts/market-preview-api-smoke.sh
       - name: Run Lighthouse against live Cloudflare preview routes
         run: npx --yes @lhci/cli@0.15.1 autorun --config=.lighthouserc.json
+      - name: Run Lighthouse mobile profile against the same live preview
+        run: npx --yes @lhci/cli@0.15.1 autorun --config=.lighthouserc.mobile.json
       - name: Upload Lighthouse reports
         if: always()
         uses: actions/upload-artifact@v4
