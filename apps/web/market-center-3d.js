@@ -1,4 +1,4 @@
-const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js";
 // Shared module binding: model builders are module-scope functions and must see
 // the imported Three.js namespace when an observed world becomes visible.
 let THREE;
@@ -87,7 +87,7 @@ async function startMarketWorld3D() {
     try { THREE = await import(THREE_URL); }
     catch (primaryError) {
       // A second ESM CDN reduces failures caused by a single blocked CDN route.
-      THREE = await import("https://esm.sh/three@0.170.0");
+      THREE = await import("https://esm.sh/three@0.160.1");
     }
     document.documentElement.classList.add("mc-3d-library-ready");
   } catch (error) {
@@ -132,10 +132,11 @@ async function startMarketWorld3D() {
     canvas.className = "mc-3d-canvas";
     canvas.setAttribute("aria-label", kind === "hero" ? "Interactive 3D global commerce scene. Drag to rotate." : "Interactive 3D market world. Drag to rotate.");
     canvas.setAttribute("role", "img");
+    canvas.style.pointerEvents = "auto";
     host.append(canvas);
     let renderer;
     try {
-      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "default" });
+      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
     } catch (error) {
       host.dataset.mc3dStatus = "webgl-error";
       canvas.remove();
