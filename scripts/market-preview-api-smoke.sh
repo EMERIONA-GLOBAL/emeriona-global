@@ -18,7 +18,7 @@ for attempt in {1..60}; do
     -H "Accept: application/vnd.github+json" \
     "https://api.github.com/repos/$REPOSITORY/issues/$MARKET_PREVIEW_PR/comments?per_page=100" 2>/dev/null || true)"
   DEPLOYMENT_ROW="$(jq -r '[.[] | select(.user.login == "cloudflare-workers-and-pages[bot]" and (.body | contains("| emeriona-global |")))] | last | .body // ""' <<<"$COMMENTS" | grep '| emeriona-global |' | tail -n 1 || true)"
-  DEPLOYED_SHA="$(awk -F'|' '{gsub(/[[:space:]]/,"",$4); print $4}' <<<"$DEPLOYMENT_ROW")"
+  DEPLOYED_SHA="$(awk -F'|' '{gsub(/[[:space:]]/,"",$3); print $3}' <<<"$DEPLOYMENT_ROW")"
   if [[ "$DEPLOYED_SHA" == "$EXPECTED_SHA" ]] && grep -q 'Deployment successful!' <<<"$DEPLOYMENT_ROW"; then
     if curl --connect-timeout 5 --max-time 10 -fsS "$BASE/market-center/" -o "$TMP/market.html" 2>/dev/null &&
      grep -q "EMERIONA MARKET CENTER" "$TMP/market.html" &&
