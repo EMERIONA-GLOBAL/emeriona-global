@@ -3,6 +3,7 @@
 .mc-3d-host{position:relative;isolation:isolate}
 .mc-3d-canvas{position:absolute;z-index:2;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;opacity:.96}
 .mc-3d-canvas:active{cursor:grabbing}
+.mc-world-art.mc-3d-host:after,.mc-flagship-panorama.mc-3d-host:after{pointer-events:none}
 .mc-world-art.mc-3d-host>img{position:relative;z-index:0}
 .mc-world-art.mc-3d-host:after{z-index:3;opacity:.55}
 .mc-flagship-panorama.mc-3d-host>img{opacity:.18;filter:saturate(.7)}
