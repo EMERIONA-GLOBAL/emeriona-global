@@ -191,7 +191,7 @@ async function startMarketWorld3D() {
     canvas.dataset.mc3dRenderer = "three-webgl";
     let dragging=false, lastX=0,lastY=0, velocityX=.002,velocityY=.001;
     canvas.addEventListener("pointerdown",e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);canvas.dataset.mc3dDragging="true";});
-    canvas.addEventListener("pointermove",e=>{if(!dragging)return;velocityY+=(e.clientX-lastX)*.0009;velocityX+=(e.clientY-lastY)*.0009;lastX=e.clientX;lastY=e.clientY;});
+    canvas.addEventListener("pointermove",e=>{if(!dragging)return;canvas.dataset.mc3dTouchMoves=String(Number(canvas.dataset.mc3dTouchMoves||0)+1);velocityY+=(e.clientX-lastX)*.0009;velocityX+=(e.clientY-lastY)*.0009;lastX=e.clientX;lastY=e.clientY;});
     const stop=()=>{dragging=false;delete canvas.dataset.mc3dDragging;};
     canvas.addEventListener("pointerup",stop);canvas.addEventListener("pointercancel",stop);
     let frame=0,visible=true;
