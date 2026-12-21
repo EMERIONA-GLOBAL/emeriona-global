@@ -28,3 +28,9 @@
 .mc-world-art.mc-3d-host{background:radial-gradient(ellipse at 50% 42%,#174a70 0%,#08213d 62%,#06162b 100%)}
 .mc-world-art.mc-3d-host>.mc-3d-canvas{z-index:4;pointer-events:auto;touch-action:pan-y}
 .mc-world-art.mc-3d-host:after{pointer-events:none}
+
+.mc-3d-status{inset:auto 10px 10px;max-width:calc(100% - 20px);white-space:normal;overflow-wrap:anywhere;pointer-events:none}
+.mc-3d-canvas{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.mc-3d-host[data-mc3d-status="model-loading"]::before{content:"Loading 3D model…";position:absolute;z-index:7;left:10px;bottom:10px;padding:6px 9px;border-radius:8px;background:#07182ee8;color:#f1d18a;font:600 11px system-ui}
+.mc-3d-host[data-mc3d-status="ready"]::before{content:"";display:none}
+.mc-3d-host[data-mc3d-status="model-error"],.mc-3d-host[data-mc3d-status="model-setup-error"],.mc-3d-host[data-mc3d-status="webgl-error"]{outline:2px solid #c75b50;outline-offset:-2px}

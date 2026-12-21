@@ -1,4 +1,4 @@
-const THREE_URL = "https://esm.sh/three@0.160.1";
+const THREE_URLS = ["https://esm.sh/three@0.160.1?bundle", "https://cdn.skypack.dev/three@0.160.1"];
 // Shared module binding: model builders are module-scope functions and must see
 // the imported Three.js namespace when an observed world becomes visible.
 let THREE;
@@ -85,22 +85,20 @@ function buildWorldModel(kind) {
 
 async function startMarketWorld3D() {
   try {
-    try { THREE = await import(THREE_URL); }
-    catch (primaryError) {
-      // A second ESM CDN reduces failures caused by a single blocked CDN route.
-      THREE = await import("https://esm.sh/three@0.160.1");
-    }
-    const loaderModule = await import("https://esm.sh/three@0.160.1/examples/jsm/loaders/GLTFLoader.js");
+    const importErrors = [];
+    for (const source of THREE_URLS) { try { THREE = await import(source); break; } catch (error) { importErrors.push({ source, message: String(error) }); } }
+    if (!THREE) throw new AggregateError(importErrors.map(x => new Error(x.message)), "All Three.js CDN sources failed");
+    const loaderModule = await import("https://esm.sh/three@0.160.1/examples/jsm/loaders/GLTFLoader.js?bundle&deps=three@0.160.1");
     GLTFLoader = loaderModule.GLTFLoader;
     document.documentElement.classList.add("mc-3d-library-ready");
   } catch (error) {
     document.documentElement.classList.add("mc-3d-unavailable");
-    console.error("Market 3D: Three.js could not be loaded from either CDN.", error);
+    console.error("Market 3D: all configured Three.js sources or GLTFLoader failed.", error);
     document.querySelectorAll(".mc-world-art,.mc-flagship-panorama").forEach(host => {
       host.dataset.mc3dStatus = "library-error";
       const notice = document.createElement("span");
       notice.className = "mc-3d-status";
-      notice.textContent = "3D scene unavailable — library load failed";
+      notice.textContent = "3D unavailable: " + (error?.message || "library load failed");
       host.append(notice);
     });
     return;
@@ -130,14 +128,14 @@ async function startMarketWorld3D() {
     observer.observe(host);
   });
 
-  function createScene(host, kind) {
+  function showSceneError(host, message) { let notice=host.querySelector(".mc-3d-status"); if(!notice){notice=document.createElement("span");notice.className="mc-3d-status";host.append(notice);} notice.textContent=message;notice.setAttribute("role","status"); }\n\n  function createScene(host, kind) {
     if (host.dataset.mc3dReady) return;
     host.dataset.mc3dReady = "true";
     const canvas = document.createElement("canvas");
     canvas.className = "mc-3d-canvas";
     canvas.setAttribute("aria-label", kind === "hero" ? "Interactive 3D global commerce scene. Drag to rotate." : "Interactive 3D market world. Drag to rotate.");
     canvas.setAttribute("role", "img");
-    canvas.style.pointerEvents = "auto";
+    canvas.style.pointerEvents = "auto";\n    canvas.dataset.mc3dTouch = "enabled";
     host.append(canvas);
     let renderer;
     try {
@@ -147,7 +145,7 @@ async function startMarketWorld3D() {
       canvas.remove();
       const notice = document.createElement("span");
       notice.className = "mc-3d-status";
-      notice.textContent = "3D graphics are not available in this browser";
+      notice.textContent = "WebGL unavailable: " + (error?.message || "renderer initialization failed");
       host.append(notice);
       console.error("Market 3D: WebGL renderer initialization failed for", kind, error);
       return;
@@ -165,42 +163,36 @@ async function startMarketWorld3D() {
     const key = new THREE.DirectionalLight(0xffd47a,3.2); key.position.set(3,4,5); scene.add(key);
     const rim = new THREE.PointLight(0x28bdf0,30,10); rim.position.set(-3,1,2); scene.add(rim);
     const model = new THREE.Group();
-    if (kind === "hero") {
-      const globe = new THREE.Mesh(new THREE.SphereGeometry(1.22,64,48),new THREE.MeshPhysicalMaterial({color:0x0c6aa4,metalness:.45,roughness:.22,transparent:true,opacity:.88,emissive:0x063b78,emissiveIntensity:.55}));
-      model.add(globe);
-      const wire = new THREE.Mesh(new THREE.SphereGeometry(1.245,28,20),new THREE.MeshBasicMaterial({color:0x72dcff,wireframe:true,transparent:true,opacity:.32})); model.add(wire);
-      for(let i=0;i<3;i++){const orbit=new THREE.Mesh(new THREE.TorusGeometry(1.58+i*.12,.018,10,120),makeMaterial(i===1?0xe9c15b:0x4bcbea));orbit.rotation.set(.7+i*.5,.3+i*.4,.2);model.add(orbit);}
-      const buildingMat=makeMaterial(0xe5bb50);
-      for(let i=0;i<9;i++){const h=.35+((i*17)%7)*.12;const b=new THREE.Mesh(new THREE.BoxGeometry(.13,h,.13),i%2?makeMaterial(0x4bc9e8):buildingMat);b.position.set(Math.cos(i*.7)*2.0,-.8+h/2,Math.sin(i*.7)*.55);model.add(b);}
-      model.scale.setScalar(.82);
-    } else {
-      host.dataset.mc3dStatus = "model-loading";
-      const modelUrl = new URL("../assets/market-library/models/" + kind + ".gltf", window.location.href).href;
-      gltfLoader.load(modelUrl, gltf => {
+    host.dataset.mc3dStatus = "model-loading";
+    const modelName = kind === "hero" ? "world-hub" : kind;
+    const modelUrl = new URL("../assets/market-library/models/" + modelName + ".gltf", window.location.href).href;
+    gltfLoader.load(modelUrl, gltf => {
+      try {
         const imported = gltf.scene;
         const bounds = new THREE.Box3().setFromObject(imported);
         const center = bounds.getCenter(new THREE.Vector3());
         imported.position.sub(center);
         const size = bounds.getSize(new THREE.Vector3());
         const maxDim = Math.max(size.x, size.y, size.z) || 1;
-        imported.scale.setScalar(2.25 / maxDim);
+        imported.scale.setScalar((kind === "hero" ? 2.65 : 2.35) / maxDim);
+        imported.traverse(object => { if (!object.isMesh) return; object.castShadow = true; object.receiveShadow = true; if (object.material) { object.material.envMapIntensity = 1.15; object.material.needsUpdate = true; } });
         model.add(imported);
         host.dataset.mc3dStatus = "ready";
-      }, undefined, error => {
-        console.error("Market 3D: GLTF model failed to load for", kind, error);
-        host.dataset.mc3dStatus = "model-error";
-        model.add(buildWorldModel(kind));
-        host.dataset.mc3dStatus = "fallback-ready";
-      });
-    }
+        host.dataset.mc3dLoaded = modelName;
+        host.dataset.mc3dMeshes = String(imported.children.length);
+        const status = host.querySelector(".mc-3d-status"); if (status) status.remove();
+      } catch (error) { host.dataset.mc3dStatus = "model-setup-error"; showSceneError(host, "Model setup failed: " + (error?.message || error)); console.error("Market 3D: model setup failed for", modelName, error); }
+    }, progress => { if (progress.total) host.dataset.mc3dProgress = String(Math.round(progress.loaded / progress.total * 100)); }, error => {
+      host.dataset.mc3dStatus = "model-error"; showSceneError(host, "GLTF load failed: " + modelName); console.error("Market 3D: GLTF model failed to load for", modelName, error);
+    });
     scene.add(model);
     if (kind === "hero") host.dataset.mc3dStatus = "ready";
     canvas.dataset.mc3dScene = kind;
     canvas.dataset.mc3dRenderer = "three-webgl";
     let dragging=false, lastX=0,lastY=0, velocityX=.002,velocityY=.001;
-    canvas.addEventListener("pointerdown",e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
+    canvas.addEventListener("pointerdown",e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);canvas.dataset.mc3dDragging="true";});
     canvas.addEventListener("pointermove",e=>{if(!dragging)return;velocityY+=(e.clientX-lastX)*.0009;velocityX+=(e.clientY-lastY)*.0009;lastX=e.clientX;lastY=e.clientY;});
-    const stop=()=>dragging=false;
+    const stop=()=>{dragging=false;delete canvas.dataset.mc3dDragging;};
     canvas.addEventListener("pointerup",stop);canvas.addEventListener("pointercancel",stop);
     let frame=0,visible=true;
     const visibility=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;});
