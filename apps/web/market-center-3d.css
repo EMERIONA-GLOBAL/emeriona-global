@@ -12,3 +12,12 @@
 .mc-3d-host:focus-within .mc-3d-canvas{outline:2px solid rgba(255,210,95,.85);outline-offset:-3px}
 @media(max-width:760px){.mc-world-art.mc-3d-host,.mc-world-art.mc-3d-host>img{min-height:135px}.mc-flagship-panorama.mc-3d-host{min-height:260px}}
 @media(prefers-reduced-motion:reduce){.mc-3d-canvas{cursor:default}}
+
+/* Phase 8 reliability: explicit scene dimensions and touch-safe WebGL layers. */
+.mc-world-art.mc-3d-host{position:relative;min-height:clamp(150px,13vw,190px);height:clamp(150px,13vw,190px);overflow:hidden;isolation:isolate;background:#061a32}
+.mc-flagship-panorama.mc-3d-host{position:relative;min-height:440px;height:100%;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 65% 42%,#12619b 0%,#092b57 42%,#04152f 100%)}
+.mc-3d-host>.mc-3d-canvas{position:absolute!important;inset:0!important;z-index:4!important;display:block!important;width:100%!important;height:100%!important;min-width:100%;min-height:100%;opacity:1;pointer-events:auto;touch-action:pan-y;background:transparent}
+.mc-3d-host>img{position:absolute!important;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;opacity:.28;pointer-events:none}
+.mc-3d-host:after{z-index:5;pointer-events:none!important}
+.mc-3d-status{position:absolute;z-index:8;inset:auto 8px 8px;padding:6px 9px;border:1px solid rgba(255,205,95,.55);border-radius:8px;background:rgba(5,18,35,.88);color:#ffe1a0;font:600 10px/1.3 system-ui,sans-serif}
+@media(max-width:760px){.mc-world-art.mc-3d-host{height:150px;min-height:150px}.mc-flagship-panorama.mc-3d-host{height:260px;min-height:260px}}
