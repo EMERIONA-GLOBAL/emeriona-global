@@ -1,7 +1,8 @@
-const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js";
+const THREE_URL = "https://esm.sh/three@0.160.1";
 // Shared module binding: model builders are module-scope functions and must see
 // the imported Three.js namespace when an observed world becomes visible.
 let THREE;
+let GLTFLoader;
 
 const worldDefinitions = {
   products: { geometry: "box", scale: [1.15, 1.15, 1.15], color: 0xd7ad42, accent: 0x4bc9e8 },
@@ -89,6 +90,8 @@ async function startMarketWorld3D() {
       // A second ESM CDN reduces failures caused by a single blocked CDN route.
       THREE = await import("https://esm.sh/three@0.160.1");
     }
+    const loaderModule = await import("https://esm.sh/three@0.160.1/examples/jsm/loaders/GLTFLoader.js");
+    GLTFLoader = loaderModule.GLTFLoader;
     document.documentElement.classList.add("mc-3d-library-ready");
   } catch (error) {
     document.documentElement.classList.add("mc-3d-unavailable");
@@ -102,6 +105,8 @@ async function startMarketWorld3D() {
     });
     return;
   }
+
+  const gltfLoader = new GLTFLoader();
 
   const targets = [
     { host: document.querySelector(".mc-flagship-panorama"), kind: "hero" },
@@ -168,9 +173,28 @@ async function startMarketWorld3D() {
       const buildingMat=makeMaterial(0xe5bb50);
       for(let i=0;i<9;i++){const h=.35+((i*17)%7)*.12;const b=new THREE.Mesh(new THREE.BoxGeometry(.13,h,.13),i%2?makeMaterial(0x4bc9e8):buildingMat);b.position.set(Math.cos(i*.7)*2.0,-.8+h/2,Math.sin(i*.7)*.55);model.add(b);}
       model.scale.setScalar(.82);
-    } else model.add(buildWorldModel(kind));
+    } else {
+      host.dataset.mc3dStatus = "model-loading";
+      const modelUrl = new URL("../assets/market-library/models/" + kind + ".gltf", window.location.href).href;
+      gltfLoader.load(modelUrl, gltf => {
+        const imported = gltf.scene;
+        const bounds = new THREE.Box3().setFromObject(imported);
+        const center = bounds.getCenter(new THREE.Vector3());
+        imported.position.sub(center);
+        const size = bounds.getSize(new THREE.Vector3());
+        const maxDim = Math.max(size.x, size.y, size.z) || 1;
+        imported.scale.setScalar(2.25 / maxDim);
+        model.add(imported);
+        host.dataset.mc3dStatus = "ready";
+      }, undefined, error => {
+        console.error("Market 3D: GLTF model failed to load for", kind, error);
+        host.dataset.mc3dStatus = "model-error";
+        model.add(buildWorldModel(kind));
+        host.dataset.mc3dStatus = "fallback-ready";
+      });
+    }
     scene.add(model);
-    host.dataset.mc3dStatus = "ready";
+    if (kind === "hero") host.dataset.mc3dStatus = "ready";
     canvas.dataset.mc3dScene = kind;
     canvas.dataset.mc3dRenderer = "three-webgl";
     let dragging=false, lastX=0,lastY=0, velocityX=.002,velocityY=.001;
