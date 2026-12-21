@@ -1,4 +1,7 @@
 const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+// Shared module binding: model builders are module-scope functions and must see
+// the imported Three.js namespace when an observed world becomes visible.
+let THREE;
 
 const worldDefinitions = {
   products: { geometry: "box", scale: [1.15, 1.15, 1.15], color: 0xd7ad42, accent: 0x4bc9e8 },
@@ -80,7 +83,6 @@ function buildWorldModel(kind) {
 }
 
 async function startMarketWorld3D() {
-  let THREE;
   try { THREE = await import(THREE_URL); }
   catch (error) {
     document.documentElement.classList.add("mc-3d-unavailable");
