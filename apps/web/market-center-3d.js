@@ -83,10 +83,23 @@ function buildWorldModel(kind) {
 }
 
 async function startMarketWorld3D() {
-  try { THREE = await import(THREE_URL); }
-  catch (error) {
+  try {
+    try { THREE = await import(THREE_URL); }
+    catch (primaryError) {
+      // A second ESM CDN reduces failures caused by a single blocked CDN route.
+      THREE = await import("https://esm.sh/three@0.170.0");
+    }
+    document.documentElement.classList.add("mc-3d-library-ready");
+  } catch (error) {
     document.documentElement.classList.add("mc-3d-unavailable");
-    console.warn("Market 3D module could not load; static artwork remains available.", error);
+    console.error("Market 3D: Three.js could not be loaded from either CDN.", error);
+    document.querySelectorAll(".mc-world-art,.mc-flagship-panorama").forEach(host => {
+      host.dataset.mc3dStatus = "library-error";
+      const notice = document.createElement("span");
+      notice.className = "mc-3d-status";
+      notice.textContent = "3D scene unavailable — library load failed";
+      host.append(notice);
+    });
     return;
   }
 
@@ -117,9 +130,23 @@ async function startMarketWorld3D() {
     host.dataset.mc3dReady = "true";
     const canvas = document.createElement("canvas");
     canvas.className = "mc-3d-canvas";
-    canvas.setAttribute("aria-hidden", "true");
+    canvas.setAttribute("aria-label", kind === "hero" ? "Interactive 3D global commerce scene. Drag to rotate." : "Interactive 3D market world. Drag to rotate.");
+    canvas.setAttribute("role", "img");
     host.append(canvas);
-    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "default" });
+    } catch (error) {
+      host.dataset.mc3dStatus = "webgl-error";
+      canvas.remove();
+      const notice = document.createElement("span");
+      notice.className = "mc-3d-status";
+      notice.textContent = "3D graphics are not available in this browser";
+      host.append(notice);
+      console.error("Market 3D: WebGL renderer initialization failed for", kind, error);
+      return;
+    }
+    host.dataset.mc3dStatus = "initializing";
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65));
     renderer.setSize(host.clientWidth, host.clientHeight, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -142,6 +169,9 @@ async function startMarketWorld3D() {
       model.scale.setScalar(.82);
     } else model.add(buildWorldModel(kind));
     scene.add(model);
+    host.dataset.mc3dStatus = "ready";
+    canvas.dataset.mc3dScene = kind;
+    canvas.dataset.mc3dRenderer = "three-webgl";
     let dragging=false, lastX=0,lastY=0, velocityX=.002,velocityY=.001;
     canvas.addEventListener("pointerdown",e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
     canvas.addEventListener("pointermove",e=>{if(!dragging)return;velocityY+=(e.clientX-lastX)*.0009;velocityX+=(e.clientY-lastY)*.0009;lastX=e.clientX;lastY=e.clientY;});
@@ -153,7 +183,7 @@ async function startMarketWorld3D() {
     const resize=new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);});
     resize.observe(host);
     const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function animate(){if(!host.isConnected){resize.disconnect();visibility.disconnect();renderer.dispose();return;}if(visible){if(!reduced&&!dragging){model.rotation.y+=.0025+velocityY;model.rotation.x=Math.max(-.35,Math.min(.35,model.rotation.x+velocityX*.15));velocityX*=.97;velocityY*=.97;}renderer.render(scene,camera);}frame=requestAnimationFrame(animate);}
+    function animate(){if(!host.isConnected){cancelAnimationFrame(frame);resize.disconnect();visibility.disconnect();renderer.dispose();return;}if(visible){if(!reduced&&!dragging){model.rotation.y+=.0025+velocityY;model.rotation.x=Math.max(-.35,Math.min(.35,model.rotation.x+velocityX*.15));velocityX*=.97;velocityY*=.97;}try{renderer.render(scene,camera);}catch(error){host.dataset.mc3dStatus="render-error";console.error("Market 3D render failed for",kind,error);cancelAnimationFrame(frame);return;}}frame=requestAnimationFrame(animate);}
     animate();
   }
 }
