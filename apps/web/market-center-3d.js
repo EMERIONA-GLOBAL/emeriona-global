@@ -128,14 +128,17 @@ async function startMarketWorld3D() {
     observer.observe(host);
   });
 
-  function showSceneError(host, message) { let notice=host.querySelector(".mc-3d-status"); if(!notice){notice=document.createElement("span");notice.className="mc-3d-status";host.append(notice);} notice.textContent=message;notice.setAttribute("role","status"); }\n\n  function createScene(host, kind) {
+  function showSceneError(host, message) { let notice=host.querySelector(".mc-3d-status"); if(!notice){notice=document.createElement("span");notice.className="mc-3d-status";host.append(notice);} notice.textContent=message;notice.setAttribute("role","status"); }
+
+  function createScene(host, kind) {
     if (host.dataset.mc3dReady) return;
     host.dataset.mc3dReady = "true";
     const canvas = document.createElement("canvas");
     canvas.className = "mc-3d-canvas";
     canvas.setAttribute("aria-label", kind === "hero" ? "Interactive 3D global commerce scene. Drag to rotate." : "Interactive 3D market world. Drag to rotate.");
     canvas.setAttribute("role", "img");
-    canvas.style.pointerEvents = "auto";\n    canvas.dataset.mc3dTouch = "enabled";
+    canvas.style.pointerEvents = "auto";
+    canvas.dataset.mc3dTouch = "enabled";
     host.append(canvas);
     let renderer;
     try {
@@ -186,7 +189,6 @@ async function startMarketWorld3D() {
       host.dataset.mc3dStatus = "model-error"; showSceneError(host, "GLTF load failed: " + modelName); console.error("Market 3D: GLTF model failed to load for", modelName, error);
     });
     scene.add(model);
-    if (kind === "hero") host.dataset.mc3dStatus = "ready";
     canvas.dataset.mc3dScene = kind;
     canvas.dataset.mc3dRenderer = "three-webgl";
     let dragging=false, lastX=0,lastY=0, velocityX=.002,velocityY=.001;
