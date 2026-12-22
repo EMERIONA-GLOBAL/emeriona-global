@@ -22,8 +22,26 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MARKET_PREVIEW_PR: ${{ github.event.pull_request.number }}
           MARKET_PREVIEW_SHA: ${{ github.event.pull_request.head.sha }}
-          MARKET_PREVIEW_URL: https://execution-phase-7-market-world-visual-rebuild-emerionaglobal.emerionaglobal.workers.dev
+          MARKET_PREVIEW_URL: https://execution-phase-8-market-immersive-3d-emeriona-global.emerionaglobal.workers.dev
         run: bash scripts/market-preview-api-smoke.sh
+      - name: Install browser runtime for Market Center WebGL verification
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium
+      - name: Verify all 11 GLTF scenes, image requests, WebGL rendering and mobile touch
+        env:
+          MARKET_PREVIEW_URL: https://execution-phase-8-market-immersive-3d-emeriona-global.emerionaglobal.workers.dev/market-center/
+        run: node apps/web/scripts/market-world-browser-test.mjs
+      - name: Upload Market Center browser proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emeriona-market-world-browser-proof
+          path: |
+            market-world-browser-proof.json
+            market-world-browser-proof.png
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Run Lighthouse against live Cloudflare preview routes
         run: npx --yes @lhci/cli@0.15.1 autorun --config=.lighthouserc.json
       - name: Run Lighthouse mobile profile against the same live preview

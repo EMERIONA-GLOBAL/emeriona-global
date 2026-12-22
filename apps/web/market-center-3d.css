@@ -1,0 +1,36 @@
+
+/* Phase 8: real-time WebGL scenes. Static artwork remains as a graceful fallback. */
+.mc-3d-host{position:relative;isolation:isolate}
+.mc-3d-canvas{position:absolute;z-index:2;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;opacity:.96}
+.mc-3d-canvas:active{cursor:grabbing}
+.mc-world-art.mc-3d-host:after,.mc-flagship-panorama.mc-3d-host:after{pointer-events:none}
+.mc-world-art.mc-3d-host>img{position:relative;z-index:0}
+.mc-world-art.mc-3d-host:after{z-index:3;opacity:.55}
+.mc-flagship-panorama.mc-3d-host>img{opacity:.18;filter:saturate(.7)}
+.mc-flagship-panorama.mc-3d-host:after{z-index:3;background:linear-gradient(90deg,rgba(5,22,58,.34),transparent 35%,rgba(5,22,58,.12))}
+.mc-world-card .mc-3d-canvas{background:radial-gradient(ellipse at 50% 48%,rgba(20,105,145,.28),transparent 68%)}
+.mc-3d-host:focus-within .mc-3d-canvas{outline:2px solid rgba(255,210,95,.85);outline-offset:-3px}
+@media(max-width:760px){.mc-world-art.mc-3d-host,.mc-world-art.mc-3d-host>img{min-height:135px}.mc-flagship-panorama.mc-3d-host{min-height:260px}}
+@media(prefers-reduced-motion:reduce){.mc-3d-canvas{cursor:default}}
+
+/* Phase 8 reliability: explicit scene dimensions and touch-safe WebGL layers. */
+.mc-world-art.mc-3d-host{position:relative;min-height:clamp(150px,13vw,190px);height:clamp(150px,13vw,190px);overflow:hidden;isolation:isolate;background:#061a32}
+.mc-flagship-panorama.mc-3d-host{position:relative;min-height:440px;height:100%;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 65% 42%,#12619b 0%,#092b57 42%,#04152f 100%)}
+.mc-3d-host>.mc-3d-canvas{position:absolute!important;inset:0!important;z-index:4!important;display:block!important;width:100%!important;height:100%!important;min-width:100%;min-height:100%;opacity:1;pointer-events:auto;touch-action:pan-y;background:transparent}
+.mc-3d-host>img{position:absolute!important;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;opacity:.28;pointer-events:none}
+.mc-3d-host:after{z-index:5;pointer-events:none!important}
+.mc-3d-status{position:absolute;z-index:8;inset:auto 8px 8px;padding:6px 9px;border:1px solid rgba(255,205,95,.55);border-radius:8px;background:rgba(5,18,35,.88);color:#ffe1a0;font:600 10px/1.3 system-ui,sans-serif}
+@media(max-width:760px){.mc-world-art.mc-3d-host{height:150px;min-height:150px}.mc-flagship-panorama.mc-3d-host{height:260px;min-height:260px}}
+
+/* Market library assets: photographic panorama plus independently loaded GLTF worlds. */
+.mc-flagship-panorama{background-size:cover;background-position:center}
+.mc-flagship-panorama>img{object-fit:cover;object-position:center;opacity:.9}
+.mc-world-art.mc-3d-host{background:radial-gradient(ellipse at 50% 42%,#174a70 0%,#08213d 62%,#06162b 100%)}
+.mc-world-art.mc-3d-host>.mc-3d-canvas{z-index:4;pointer-events:auto;touch-action:pan-y}
+.mc-world-art.mc-3d-host:after{pointer-events:none}
+
+.mc-3d-status{inset:auto 10px 10px;max-width:calc(100% - 20px);white-space:normal;overflow-wrap:anywhere;pointer-events:none}
+.mc-3d-canvas{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.mc-3d-host[data-mc3d-status="model-loading"]::before{content:"Loading 3D model…";position:absolute;z-index:7;left:10px;bottom:10px;padding:6px 9px;border-radius:8px;background:#07182ee8;color:#f1d18a;font:600 11px system-ui}
+.mc-3d-host[data-mc3d-status="ready"]::before{content:"";display:none}
+.mc-3d-host[data-mc3d-status="model-error"],.mc-3d-host[data-mc3d-status="model-setup-error"],.mc-3d-host[data-mc3d-status="webgl-error"]{outline:2px solid #c75b50;outline-offset:-2px}
