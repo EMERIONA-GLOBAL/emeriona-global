@@ -40,7 +40,7 @@ for attempt in {1..60}; do
         BASE="$CANDIDATE_BASE"
         echo "Found successful exact-SHA Cloudflare preview alias: $BASE"
       else
-        LAST_FAILURE="Cloudflare check succeeded, but its Preview Alias URL did not match the expected branch slug. Candidate: \${CANDIDATE_BASE:-<missing>}"
+        LAST_FAILURE="Cloudflare check succeeded, but its Preview Alias URL did not match the expected branch slug. Candidate: ${CANDIDATE_BASE:-<missing>}"
       fi
     else
       LAST_FAILURE="No successful exact-SHA emeriona-global Cloudflare Workers Builds summary was returned by the GitHub Checks API."
@@ -52,13 +52,13 @@ for attempt in {1..60}; do
   if [[ -n "$BASE" ]]; then
     PAGE_STATUS="$(curl --connect-timeout 5 --max-time 20 -sS -o "$TMP/market.html" -w '%{http_code}' "$BASE/market-center/" 2>/dev/null || true)"
     if [[ "$PAGE_STATUS" != "200" ]]; then
-      LAST_FAILURE="Preview alias responded HTTP \${PAGE_STATUS:-<no response>} for /market-center/."
+      LAST_FAILURE="Preview alias responded HTTP ${PAGE_STATUS:-<no response>} for /market-center/."
     elif ! grep -q "EMERIONA MARKET CENTER" "$TMP/market.html"; then
       LAST_FAILURE="Market Center HTML did not contain the expected page marker."
     else
       CATALOG_STATUS="$(curl --connect-timeout 5 --max-time 20 -sS --get --data-urlencode "filter=all" --data-urlencode "limit=5" -o "$TMP/catalog.json" -w '%{http_code}' "$BASE/api/v1/market/catalog" 2>/dev/null || true)"
       if [[ "$CATALOG_STATUS" != "200" ]]; then
-        LAST_FAILURE="Market catalog API responded HTTP \${CATALOG_STATUS:-<no response>}."
+        LAST_FAILURE="Market catalog API responded HTTP ${CATALOG_STATUS:-<no response>}."
       elif ! jq -e '.data.items | type == "array"' "$TMP/catalog.json" >/dev/null 2>&1; then
         LAST_FAILURE="Market catalog API returned HTTP 200 but its JSON payload did not match .data.items[] schema. Response: $(head -c 500 "$TMP/catalog.json" 2>/dev/null || true)"
       else
