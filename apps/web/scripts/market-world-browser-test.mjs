@@ -1,6 +1,144 @@
-import { chromium, devices } from "playwright";\nimport { writeFileSync } from "node:fs";
-const url=process.env.MARKET_PREVIEW_URL;if(!url)throw new Error("MARKET_PREVIEW_URL is required");
-const browser=await chromium.launch({headless:true,args:["--enable-webgl","--ignore-gpu-blocklist","--use-gl=angle","--use-angle=swiftshader"]});
-const errors=[],failedRequests=[],consoleErrors=[];const page=await browser.newPage({...devices["Pixel 5"],viewport:{width:393,height:851},deviceScaleFactor:2,hasTouch:true,isMobile:true});
-page.on("pageerror",e=>errors.push(e.message));page.on("console",m=>{if(m.type()==="error")consoleErrors.push(m.text())});page.on("requestfailed",r=>failedRequests.push({url:r.url(),error:r.failure()?.errorText}));
-try{const response=await page.goto(url,{waitUntil:"domcontentloaded",timeout:60000});if(!response?.ok())throw new Error("Market Center HTTP "+response?.status());await page.waitForFunction(()=>document.querySelectorAll(".mc-world-art.mc-3d-host").length===10,null,{timeout:30000});for(let i=0;i<10;i++){const world=page.locator(".mc-world-art").nth(i);await world.scrollIntoViewIfNeeded();await page.waitForFunction(el=>["ready","model-error","model-setup-error","webgl-error"].includes(el.dataset.mc3dStatus),await world.elementHandle(),{timeout:30000});}await page.locator(".mc-flagship-panorama").scrollIntoViewIfNeeded();await page.waitForFunction(()=>["ready","model-error","model-setup-error","webgl-error"].includes(document.querySelector(".mc-flagship-panorama")?.dataset.mc3dStatus),null,{timeout:30000});const scenes=await page.locator(".mc-world-art").evaluateAll(es=>es.map(e=>{const c=e.querySelector("canvas.mc-3d-canvas"),gl=c&&(c.getContext("webgl2")||c.getContext("webgl"));let renderedPixels=0;if(gl){const w=c.width,h=c.height,p=new Uint8Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,p);for(let i=3;i<p.length;i+=4)if(p[i]>8)renderedPixels++;}return {world:e.closest(".mc-world-card")?.id,status:e.dataset.mc3dStatus,model:e.dataset.mc3dLoaded,canvas:!!c,renderedPixels};}));const hero=await page.locator(".mc-flagship-panorama").evaluate(e=>({status:e.dataset.mc3dStatus,model:e.dataset.mc3dLoaded,canvas:!!e.querySelector("canvas.mc-3d-canvas"),image:e.querySelector("img")?.complete&&e.querySelector("img")?.naturalWidth>0}));if(scenes.some(s=>s.status!=="ready"||s.renderedPixels<10)||hero.status!=="ready")throw new Error("3D scene failures "+JSON.stringify({hero,scenes}));if(!hero.image)throw new Error("Panorama image failed");const canvas=page.locator(".mc-world-art canvas").first(),box=await canvas.boundingBox();const cdp=await page.context().newCDPSession(page);const x=Math.round(box.x+box.width*.3),y=Math.round(box.y+box.height*.5);await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});for(let i=1;i<=6;i++)await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:Math.round(x+box.width*.4*i/6),y:Math.round(y+box.height*.05*i/6)}]});await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});const moves=await canvas.evaluate(el=>Number(el.dataset.mc3dTouchMoves||0));if(moves<1)throw new Error("Android touch drag did not reach the 3D canvas");if(errors.length||failedRequests.length||consoleErrors.length)throw new Error(JSON.stringify({errors,failedRequests,consoleErrors}));const proof={result:"PASS",mode:"Pixel 5 Android touch emulation",hero,scenes,consoleErrors,createdAt:new Date().toISOString()};writeFileSync("market-world-browser-proof.json",JSON.stringify(proof,null,2));await page.screenshot({path:"market-world-browser-proof.png",fullPage:true});console.log(JSON.stringify(proof,null,2));}finally{await browser.close()}
+import { chromium, devices } from "playwright";
+import { writeFileSync } from "node:fs";
+
+const url = process.env.MARKET_PREVIEW_URL;
+if (!url) throw new Error("MARKET_PREVIEW_URL is required");
+
+const browser = await chromium.launch({
+  headless: true,
+  args: ["--enable-webgl", "--ignore-gpu-blocklist", "--use-gl=angle", "--use-angle=swiftshader"],
+});
+
+const errors = [];
+const failedRequests = [];
+const consoleErrors = [];
+const page = await browser.newPage({
+  ...devices["Pixel 5"],
+  viewport: { width: 393, height: 851 },
+  deviceScaleFactor: 2,
+  hasTouch: true,
+  isMobile: true,
+});
+
+page.on("pageerror", (error) => errors.push(error.message));
+page.on("console", (message) => {
+  if (message.type() === "error") consoleErrors.push(message.text());
+});
+page.on("requestfailed", (request) => {
+  failedRequests.push({ url: request.url(), error: request.failure()?.errorText });
+});
+
+try {
+  const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
+  if (!response?.ok()) throw new Error("Market Center HTTP " + response?.status());
+
+  await page.waitForFunction(
+    () => document.querySelectorAll(".mc-world-art.mc-3d-host").length === 10,
+    null,
+    { timeout: 30000 },
+  );
+
+  for (let index = 0; index < 10; index += 1) {
+    const world = page.locator(".mc-world-art").nth(index);
+    await world.scrollIntoViewIfNeeded();
+    await page.waitForFunction(
+      (element) => ["ready", "model-error", "model-setup-error", "webgl-error"].includes(element.dataset.mc3dStatus),
+      await world.elementHandle(),
+      { timeout: 30000 },
+    );
+  }
+
+  const heroLocator = page.locator(".mc-flagship-panorama");
+  await heroLocator.scrollIntoViewIfNeeded();
+  await page.waitForFunction(
+    () => ["ready", "model-error", "model-setup-error", "webgl-error"].includes(
+      document.querySelector(".mc-flagship-panorama")?.dataset.mc3dStatus,
+    ),
+    null,
+    { timeout: 30000 },
+  );
+
+  const scenes = await page.locator(".mc-world-art").evaluateAll((elements) =>
+    elements.map((element) => {
+      const canvas = element.querySelector("canvas.mc-3d-canvas");
+      const gl = canvas && (canvas.getContext("webgl2") || canvas.getContext("webgl"));
+      let renderedPixels = 0;
+      if (gl) {
+        const pixels = new Uint8Array(canvas.width * canvas.height * 4);
+        gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+        for (let index = 3; index < pixels.length; index += 4) {
+          if (pixels[index] > 8) renderedPixels += 1;
+        }
+      }
+      return {
+        world: element.closest(".mc-world-card")?.id,
+        status: element.dataset.mc3dStatus,
+        model: element.dataset.mc3dLoaded,
+        canvas: Boolean(canvas),
+        renderedPixels,
+      };
+    }),
+  );
+
+  const hero = await heroLocator.evaluate((element) => ({
+    status: element.dataset.mc3dStatus,
+    model: element.dataset.mc3dLoaded,
+    canvas: Boolean(element.querySelector("canvas.mc-3d-canvas")),
+    image: Boolean(element.querySelector("img")?.complete && element.querySelector("img")?.naturalWidth > 0),
+  }));
+
+  if (scenes.length !== 10 || scenes.some((scene) => scene.status !== "ready" || scene.renderedPixels < 10)) {
+    throw new Error("3D world scene failures: " + JSON.stringify({ hero, scenes }));
+  }
+  if (hero.status !== "ready" || !hero.canvas || !hero.image) {
+    throw new Error("Flagship 3D panorama failed: " + JSON.stringify(hero));
+  }
+
+  const canvas = page.locator(".mc-world-art canvas").first();
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error("3D canvas has no visible bounding box");
+
+  const cdp = await page.context().newCDPSession(page);
+  const x = Math.round(box.x + box.width * 0.3);
+  const y = Math.round(box.y + box.height * 0.5);
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x, y }],
+  });
+  for (let index = 1; index <= 6; index += 1) {
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{
+        x: Math.round(x + box.width * 0.4 * index / 6),
+        y: Math.round(y + box.height * 0.05 * index / 6),
+      }],
+    });
+  }
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+
+  const touchMoves = await canvas.evaluate((element) => Number(element.dataset.mc3dTouchMoves || 0));
+  if (touchMoves < 1) throw new Error("Android touch drag did not reach the 3D canvas");
+
+  if (errors.length || failedRequests.length || consoleErrors.length) {
+    throw new Error(JSON.stringify({ errors, failedRequests, consoleErrors }));
+  }
+
+  const proof = {
+    result: "PASS",
+    mode: "Pixel 5 Android touch emulation (not a physical-device test)",
+    preview: url,
+    hero,
+    scenes,
+    touchMoves,
+    errors,
+    failedRequests,
+    consoleErrors,
+    createdAt: new Date().toISOString(),
+  };
+
+  writeFileSync("market-world-browser-proof.json", JSON.stringify(proof, null, 2));
+  await page.screenshot({ path: "market-world-browser-proof.png", fullPage: true });
+  console.log(JSON.stringify(proof, null, 2));
+} finally {
+  await browser.close();
+}
