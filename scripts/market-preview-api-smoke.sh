@@ -15,6 +15,7 @@ trap 'rm -rf "$TMP"' EXIT
 echo "Waiting for a successful Cloudflare Workers Builds check for exact commit $MARKET_PREVIEW_SHA"
 READY=0
 BASE=""
+LAST_FAILURE="No successful exact-SHA Cloudflare check-run with a branch preview alias was discovered."
 
 for attempt in {1..60}; do
   CHECKS="$(curl --connect-timeout 5 --max-time 20 -fsS \
@@ -37,25 +38,42 @@ for attempt in {1..60}; do
       CANDIDATE_BASE="$(sed -n 's/^Preview Alias URL: *//p' <<<"$SUMMARY" | tail -n 1 | tr -d '\r')"
       if [[ "$CANDIDATE_BASE" == https://*workers.dev ]] && [[ "$CANDIDATE_BASE" == *"$BRANCH_SLUG"* ]]; then
         BASE="$CANDIDATE_BASE"
+        echo "Found successful exact-SHA Cloudflare preview alias: $BASE"
+      else
+        LAST_FAILURE="Cloudflare check succeeded, but its Preview Alias URL did not match the expected branch slug. Candidate: \${CANDIDATE_BASE:-<missing>}"
+      fi
+    else
+      LAST_FAILURE="No successful exact-SHA emeriona-global Cloudflare Workers Builds summary was returned by the GitHub Checks API."
+    fi
+  else
+    LAST_FAILURE="GitHub Checks API did not return a valid check_runs array for the exact commit."
+  fi
+
+  if [[ -n "$BASE" ]]; then
+    PAGE_STATUS="$(curl --connect-timeout 5 --max-time 20 -sS -o "$TMP/market.html" -w '%{http_code}' "$BASE/market-center/" 2>/dev/null || true)"
+    if [[ "$PAGE_STATUS" != "200" ]]; then
+      LAST_FAILURE="Preview alias responded HTTP \${PAGE_STATUS:-<no response>} for /market-center/."
+    elif ! grep -q "EMERIONA MARKET CENTER" "$TMP/market.html"; then
+      LAST_FAILURE="Market Center HTML did not contain the expected page marker."
+    else
+      CATALOG_STATUS="$(curl --connect-timeout 5 --max-time 20 -sS --get --data-urlencode "filter=all" --data-urlencode "limit=5" -o "$TMP/catalog.json" -w '%{http_code}' "$BASE/api/v1/market/catalog" 2>/dev/null || true)"
+      if [[ "$CATALOG_STATUS" != "200" ]]; then
+        LAST_FAILURE="Market catalog API responded HTTP \${CATALOG_STATUS:-<no response>}."
+      elif ! jq -e '.data.items | type == "array"' "$TMP/catalog.json" >/dev/null 2>&1; then
+        LAST_FAILURE="Market catalog API returned HTTP 200 but its JSON payload did not match .data.items[] schema. Response: $(head -c 500 "$TMP/catalog.json" 2>/dev/null || true)"
+      else
+        READY=1
+        break
       fi
     fi
   fi
-
-  if [[ -n "$BASE" ]] && \
-     curl --connect-timeout 5 --max-time 20 -fsS "$BASE/market-center/" -o "$TMP/market.html" 2>/dev/null && \
-     grep -q "EMERIONA MARKET CENTER" "$TMP/market.html" && \
-     curl --connect-timeout 5 --max-time 20 -fsS --get --data-urlencode "filter=all" --data-urlencode "limit=5" "$BASE/api/v1/market/catalog" -o "$TMP/catalog.json" 2>/dev/null && \
-     jq -e '.data.items | type == "array"' "$TMP/catalog.json" >/dev/null 2>&1; then
-    READY=1
-    break
-  fi
-
   echo "Matching exact-SHA Cloudflare Workers preview not ready on attempt $attempt/60; retrying in 10 seconds."
   sleep 10
 done
 
 if [[ "$READY" != "1" ]]; then
   echo "FAIL: no ready Cloudflare branch preview for exact commit $MARKET_PREVIEW_SHA (branch $MARKET_PREVIEW_BRANCH)."
+  echo "DIAGNOSTIC: $LAST_FAILURE"
   exit 1
 fi
 
