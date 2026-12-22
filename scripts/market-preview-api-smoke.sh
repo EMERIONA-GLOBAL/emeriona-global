@@ -1,41 +1,84 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-BASE="${MARKET_PREVIEW_URL:-https://execution-phase-6-market-center-world-emeriona-global.emerionaglobal.workers.dev}"
-: "${GITHUB_TOKEN:?GITHUB_TOKEN is required to verify the Cloudflare deployment comment}"
+: "${GITHUB_TOKEN:?GITHUB_TOKEN is required to verify the Cloudflare deployment check}"
 : "${MARKET_PREVIEW_SHA:?MARKET_PREVIEW_SHA must be the pull request head commit}"
 : "${MARKET_PREVIEW_PR:?MARKET_PREVIEW_PR is required}"
+: "${MARKET_PREVIEW_BRANCH:?MARKET_PREVIEW_BRANCH is required}"
+: "${GITHUB_ENV:?GITHUB_ENV is required to pass the verified preview URL to later steps}"
+
 REPOSITORY="${GITHUB_REPOSITORY:-EMERIONA-GLOBAL/emeriona-global}"
-EXPECTED_SHA="${MARKET_PREVIEW_SHA:0:8}"
+BRANCH_SLUG="${MARKET_PREVIEW_BRANCH//\//-}"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-echo "Waiting for successful Cloudflare deployment of commit $EXPECTED_SHA at $BASE"
+echo "Waiting for a successful Cloudflare Workers Builds check for exact commit $MARKET_PREVIEW_SHA"
 READY=0
+BASE=""
+LAST_FAILURE="No successful exact-SHA Cloudflare check-run with a branch preview alias was discovered."
+
 for attempt in {1..60}; do
-  COMMENTS="$(curl --connect-timeout 5 --max-time 10 -fsS \
+  CHECKS="$(curl --connect-timeout 5 --max-time 20 -fsS \
     -H "Authorization: Bearer $GITHUB_TOKEN" \
     -H "Accept: application/vnd.github+json" \
-    "https://api.github.com/repos/$REPOSITORY/issues/$MARKET_PREVIEW_PR/comments?per_page=100" 2>/dev/null || true)"
-  DEPLOYMENT_ROW="$(jq -r '[.[] | select(.user.login == "cloudflare-workers-and-pages[bot]" and (.body | contains("| emeriona-global |")))] | last | .body // ""' <<<"$COMMENTS" | grep '| emeriona-global |' | tail -n 1 || true)"
-  DEPLOYED_SHA="$(awk -F'|' '{gsub(/[[:space:]]/,"",$4); print $4}' <<<"$DEPLOYMENT_ROW")"
-  if [[ "$DEPLOYED_SHA" == "$EXPECTED_SHA" ]] && grep -q 'Deployment successful!' <<<"$DEPLOYMENT_ROW"; then
-    if curl --connect-timeout 5 --max-time 10 -fsS "$BASE/market-center/" -o "$TMP/market.html" 2>/dev/null &&
-     grep -q "EMERIONA MARKET CENTER" "$TMP/market.html" &&
-     curl --connect-timeout 5 --max-time 10 -fsS --get --data-urlencode "filter=all" --data-urlencode "limit=5" "$BASE/api/v1/market/catalog" -o "$TMP/catalog.json" 2>/dev/null &&
-     jq -e '.data.items | type == "array"' "$TMP/catalog.json" >/dev/null 2>&1; then
-      READY=1
-      break
+    -H "X-GitHub-Api-Version: 2022-11-28" \
+    "https://api.github.com/repos/$REPOSITORY/commits/$MARKET_PREVIEW_SHA/check-runs?per_page=100" 2>/dev/null || true)"
+
+  if [[ -n "$CHECKS" ]] && jq -e '(.check_runs | type) == "array"' <<<"$CHECKS" >/dev/null 2>&1; then
+    SUMMARY="$(jq -r --arg sha "$MARKET_PREVIEW_SHA" '
+      .check_runs[]
+      | select(.head_sha == $sha)
+      | select(.app.slug == "cloudflare-workers-and-pages")
+      | select(.name == "Workers Builds: emeriona-global")
+      | select(.status == "completed" and .conclusion == "success")
+      | .output.summary // empty
+    ' <<<"$CHECKS" | tail -n 1)"
+
+    if [[ -n "$SUMMARY" ]]; then
+      CANDIDATE_BASE="$(sed -n 's/^Preview Alias URL: *//p' <<<"$SUMMARY" | tail -n 1 | tr -d '\r')"
+      if [[ "$CANDIDATE_BASE" == https://*workers.dev ]] && [[ "$CANDIDATE_BASE" == *"$BRANCH_SLUG"* ]]; then
+        BASE="$CANDIDATE_BASE"
+        echo "Found successful exact-SHA Cloudflare preview alias: $BASE"
+      else
+        LAST_FAILURE="Cloudflare check succeeded, but its Preview Alias URL did not match the expected branch slug. Candidate: ${CANDIDATE_BASE:-<missing>}"
+      fi
+    else
+      LAST_FAILURE="No successful exact-SHA emeriona-global Cloudflare Workers Builds summary was returned by the GitHub Checks API."
+    fi
+  else
+    LAST_FAILURE="GitHub Checks API did not return a valid check_runs array for the exact commit."
+  fi
+
+  if [[ -n "$BASE" ]]; then
+    PAGE_STATUS="$(curl --connect-timeout 5 --max-time 20 -sS -o "$TMP/market.html" -w '%{http_code}' "$BASE/market-center/" 2>/dev/null || true)"
+    if [[ "$PAGE_STATUS" != "200" ]]; then
+      LAST_FAILURE="Preview alias responded HTTP ${PAGE_STATUS:-<no response>} for /market-center/."
+    elif ! grep -q "EMERIONA MARKET CENTER" "$TMP/market.html"; then
+      LAST_FAILURE="Market Center HTML did not contain the expected page marker."
+    else
+      CATALOG_STATUS="$(curl --connect-timeout 5 --max-time 20 -sS --get --data-urlencode "filter=all" --data-urlencode "limit=5" -o "$TMP/catalog.json" -w '%{http_code}' "$BASE/api/v1/market/catalog" 2>/dev/null || true)"
+      if [[ "$CATALOG_STATUS" != "200" ]]; then
+        LAST_FAILURE="Market catalog API responded HTTP ${CATALOG_STATUS:-<no response>}."
+      elif ! jq -e '.data.items | type == "array"' "$TMP/catalog.json" >/dev/null 2>&1; then
+        LAST_FAILURE="Market catalog API returned HTTP 200 but its JSON payload did not match .data.items[] schema. Response: $(head -c 500 "$TMP/catalog.json" 2>/dev/null || true)"
+      else
+        READY=1
+        break
+      fi
     fi
   fi
-  echo "Preview not ready on attempt $attempt/60; retrying in 10 seconds."
+  echo "Matching exact-SHA Cloudflare Workers preview not ready on attempt $attempt/60; retrying in 10 seconds."
   sleep 10
 done
 
 if [[ "$READY" != "1" ]]; then
-  echo "FAIL: Cloudflare preview page and live catalog API did not become ready within 10 minutes."
+  echo "FAIL: no ready Cloudflare branch preview for exact commit $MARKET_PREVIEW_SHA (branch $MARKET_PREVIEW_BRANCH)."
+  echo "DIAGNOSTIC: $LAST_FAILURE"
   exit 1
 fi
+
+printf 'MARKET_PREVIEW_URL=%s\n' "$BASE" >> "$GITHUB_ENV"
+echo "PASS: verified Cloudflare Workers check-run and branch preview URL $BASE for exact commit $MARKET_PREVIEW_SHA."
 
 curl -fsS "$BASE/" -o "$TMP/home.html"
 grep -q 'href="./market-center/"' "$TMP/home.html"

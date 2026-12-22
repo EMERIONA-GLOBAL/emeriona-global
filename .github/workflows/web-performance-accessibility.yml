@@ -7,25 +7,68 @@ on:
 permissions:
   contents: read
   issues: read
+  checks: read
 
 jobs:
   lighthouse:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Verify live Cloudflare preview and D1-backed Market API
+      - name: Verify exact-SHA Cloudflare preview and D1-backed Market API
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MARKET_PREVIEW_PR: ${{ github.event.pull_request.number }}
           MARKET_PREVIEW_SHA: ${{ github.event.pull_request.head.sha }}
-          MARKET_PREVIEW_URL: https://execution-phase-6-market-center-world-emeriona-global.emerionaglobal.workers.dev
+          MARKET_PREVIEW_BRANCH: ${{ github.head_ref }}
         run: bash scripts/market-preview-api-smoke.sh
-      - name: Run Lighthouse against live Cloudflare preview routes
+
+      - name: Install browser runtime for Market Center WebGL verification
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium
+
+      - name: Verify all 11 GLTF scenes, image requests, WebGL rendering and mobile touch
+        env:
+          MARKET_PREVIEW_URL: ${{ env.MARKET_PREVIEW_URL }}/market-center/
+        run: node apps/web/scripts/market-world-browser-test.mjs
+
+      - name: Bind Lighthouse desktop and mobile audits to the verified preview
+        env:
+          MARKET_PREVIEW_URL: ${{ env.MARKET_PREVIEW_URL }}
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const base = process.env.MARKET_PREVIEW_URL;
+          if (!base || !/^https:\/\//.test(base)) throw new Error('Verified MARKET_PREVIEW_URL is missing or invalid');
+          for (const path of ['.lighthouserc.json', '.lighthouserc.mobile.json']) {
+            const config = JSON.parse(fs.readFileSync(path, 'utf8'));
+            config.ci.collect.url = [`${base}/market-center/`];
+            fs.writeFileSync(path, JSON.stringify(config, null, 2) + '\n');
+          }
+          console.log(`PASS: both Lighthouse profiles target ${base}/market-center/`);
+          NODE
+
+      - name: Upload Market Center browser proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emeriona-market-world-browser-proof
+          path: |
+            market-world-browser-proof.json
+            market-world-browser-proof.png
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Run Lighthouse against the verified Cloudflare preview (desktop)
         run: npx --yes @lhci/cli@0.15.1 autorun --config=.lighthouserc.json
+
+      - name: Run Lighthouse against the same verified Cloudflare preview (mobile)
+        run: npx --yes @lhci/cli@0.15.1 autorun --config=.lighthouserc.mobile.json
+
       - name: Upload Lighthouse reports
         if: always()
         uses: actions/upload-artifact@v4
