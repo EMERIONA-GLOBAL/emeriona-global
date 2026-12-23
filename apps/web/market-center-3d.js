@@ -148,7 +148,7 @@ async function startMarketWorld3D() {
     const model = new Group();
     host.dataset.mc3dStatus = "model-loading";
     const modelName = kind === "hero" ? "world-hub" : kind;
-    const modelUrl = new URL("../assets/market-library/models/" + modelName + ".gltf", window.location.href).href;
+    const modelUrl = new URL("../assets/market-library/models/" + modelName + ".glb", window.location.href).href;
     gltfLoader.load(modelUrl, gltf => {
       try {
         const imported = gltf.scene;
