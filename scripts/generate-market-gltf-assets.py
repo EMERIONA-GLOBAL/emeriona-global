@@ -35,7 +35,7 @@ def worldhub(s):
     box(s,"hall_roof",(4.8,.24,2.9),(0,.1,3.22),C["navy"])
     for i,(x,h) in enumerate([(-3,2.4),(-2.35,3.1),(2.35,2.7),(3,3.4)]): building(s,"city_tower_"+str(i),x,h,.65)
     # airplane, wings, engines, tail and fuselage
-    body=trimesh.creation.cylinder(radius=.14,height=2.8,sections=24); body.apply_transform(trimesh.transformations.rotation_matrix(math.pi/2,[0,1,0])); body.apply_translation((0,1,2.1)); add(s,"aircraft_fuselage",body,C["white"])
+    body=trimesh.creation.cylinder(radius=.14,height=2.8,sections=24); body.apply_transform(trimesh.transformations.rotation_matrix(math.pi/2,[0,1,0])); body.apply_translation((0,1,2.1)); add(s,body,"aircraft_fuselage",C["white"])
     box(s,"aircraft_wing",(1.7,.12,.48),(0,1,2.12),C["blue"])
     for i,y in enumerate([.55,1.45]): cylinder(s,"aircraft_engine_"+str(i),.13,.48,(0,y,1.85),C["gold"])
     box(s,"aircraft_tail",(.48,.08,.42),(-1.12,1,2.18),C["cyan"])
