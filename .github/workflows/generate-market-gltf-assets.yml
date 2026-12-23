@@ -1,0 +1,68 @@
+name: Generate Market GLTF Assets
+
+on:
+  push:
+    branches:
+      - fix/market-center-self-hosted-three
+    paths:
+      - .github/workflows/generate-market-gltf-assets.yml
+      - scripts/generate-market-gltf-assets.py
+
+permissions:
+  contents: write
+
+concurrency:
+  group: market-gltf-assets-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  generate-and-validate:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout approved working branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install GLTF generation dependencies
+        run: python -m pip install --disable-pip-version-check numpy trimesh
+
+      - name: Generate the 11 independent GLB models
+        run: python scripts/generate-market-gltf-assets.py
+
+      - name: Validate GLB structure and geometry
+        run: |
+          python - <<'PY'
+          import os, trimesh
+          names = ["world-hub","products","services","platforms","solutions","digital","experts","businesses","partners","offers","opportunities"]
+          root = "apps/web/assets/market-library/models"
+          for name in names:
+              path = os.path.join(root, name + ".glb")
+              assert os.path.isfile(path), f"Missing model: {path}"
+              scene = trimesh.load(path, force="scene")
+              geometries = list(scene.geometry.values())
+              faces = sum(len(g.faces) for g in geometries if hasattr(g, "faces"))
+              assert len(geometries) >= 7, f"{name}: insufficient independent mesh parts ({len(geometries)})"
+              assert faces >= 500, f"{name}: insufficient triangle count ({faces})"
+              assert os.path.getsize(path) > 8000, f"{name}: suspiciously small GLB"
+              print(f"PASS {name}: {len(geometries)} meshes, {faces} triangles, {os.path.getsize(path)} bytes")
+          PY
+
+      - name: Commit generated binary assets to this PR branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/web/assets/market-library/models/*.glb
+          if git diff --cached --quiet; then
+            echo "No generated model changes."
+            exit 0
+          fi
+          git commit -m "assets(market): add validated detailed GLB world models"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
