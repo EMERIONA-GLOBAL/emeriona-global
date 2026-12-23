@@ -34,3 +34,16 @@
 .mc-3d-host[data-mc3d-status="model-loading"]::before{content:"Loading 3D model…";position:absolute;z-index:7;left:10px;bottom:10px;padding:6px 9px;border-radius:8px;background:#07182ee8;color:#f1d18a;font:600 11px system-ui}
 .mc-3d-host[data-mc3d-status="ready"]::before{content:"";display:none}
 .mc-3d-host[data-mc3d-status="model-error"],.mc-3d-host[data-mc3d-status="model-setup-error"],.mc-3d-host[data-mc3d-status="webgl-error"]{outline:2px solid #c75b50;outline-offset:-2px}
+
+
+/* Independently generated category artwork, paired with each GLB scene. */
+.mc-world-card .mc-art-partner{background-image:url("../assets/market-library/images/partners.svg")}
+.mc-world-card .mc-art-service{background-image:url("../assets/market-library/images/services.svg")}
+.mc-world-card .mc-art-platform{background-image:url("../assets/market-library/images/platforms.svg")}
+.mc-world-card .mc-art-solution{background-image:url("../assets/market-library/images/solutions.svg")}
+.mc-world-card .mc-art-product{background-image:url("../assets/market-library/images/products.svg")}
+.mc-world-card .mc-art-expert{background-image:url("../assets/market-library/images/experts.svg")}
+.mc-world-card .mc-art-business{background-image:url("../assets/market-library/images/businesses.svg")}
+.mc-world-card .mc-art-offer{background-image:url("../assets/market-library/images/offers.svg")}
+.mc-world-card .mc-art-opportunity{background-image:url("../assets/market-library/images/opportunities.svg")}
+.mc-world-card .mc-world-art{background-repeat:no-repeat;background-position:center;background-size:cover}
