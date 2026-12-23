@@ -29,7 +29,7 @@ for attempt in {1..60}; do
       .check_runs[]
       | select(.head_sha == $sha)
       | select(.app.slug == "cloudflare-workers-and-pages")
-      | select(.name == "Workers Builds: emeriona-global")
+      | select(.name == "Workers Builds: emerionaglobal")
       | select(.status == "completed" and .conclusion == "success")
       | .output.summary // empty
     ' <<<"$CHECKS" | tail -n 1)"
