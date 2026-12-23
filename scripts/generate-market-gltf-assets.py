@@ -26,7 +26,7 @@ def worldhub(s):
     sphere(s,"world_earth",1.3,(0,0,1.7),[15,70,150,255],3)
     for i,a in enumerate([0,45,90,135]):
         g=trimesh.creation.torus(major_radius=1.34,minor_radius=.018,major_sections=56,minor_sections=8)
-        g.apply_transform(trimesh.transformations.rotation_matrix(math.radians(a),[0,0,1])); g.apply_translation((0,0,1.7)); add(s,"earth_orbit_"+str(i),g,C["gold"] if i%2 else C["cyan"])
+        g.apply_transform(trimesh.transformations.rotation_matrix(math.radians(a),[0,0,1])); g.apply_translation((0,0,1.7)); add(s,g,"earth_orbit_"+str(i),C["gold"] if i%2 else C["cyan"])
     for i,(x,y,z,r) in enumerate([(-.42,.3,2.55,.38),(.4,.28,2.62,.32),(.52,-.35,2.25,.36),(-.4,-.35,2.18,.29)]): sphere(s,"continent_"+str(i),r,(x,y,z),C["green"],1)
     box(s,"market_hall_base",(4.8,.32,2.8),(0,0,.2),C["dark"])
     box(s,"market_glass_facade",(2.5,1.15,.1),(0,-.62,1.65),C["glass"])
@@ -57,7 +57,7 @@ def make(name):
     elif name=="opportunities":
         for i,h in enumerate([.5,.85,1.25,1.7]): box(s,"growth_column_"+str(i),(.42,.5,h),(-.9+i*.6,0,h/2),[C["blue"],C["cyan"],C["gold"],C["green"]][i])
         cylinder(s,"growth_arrow_shaft",.09,1.4,(1.25,0,1.25),C["gold"])
-        g=trimesh.creation.cone(radius=.28,height=.55,sections=16); g.apply_translation((1.25,0,2.15)); add(s,"growth_arrow_head",g,C["gold"])
+        g=trimesh.creation.cone(radius=.28,height=.55,sections=16); g.apply_translation((1.25,0,2.15)); add(s,g,"growth_arrow_head",C["gold"])
     elif name=="digital":
         box(s,"digital_monitor",(2.1,.16,1.35),(0,0,1.12),C["dark"]); box(s,"digital_display",(1.9,.035,1.15),(0,-.1,1.12),C["cyan"])
         box(s,"monitor_stand",(.2,.25,.6),(0,.05,.35),C["gold"]); box(s,"monitor_foot",(.8,.45,.1),(0,0,.08),C["navy"])
