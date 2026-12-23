@@ -1,8 +1,6 @@
-const THREE_URLS = ["https://esm.sh/three@0.160.1?bundle", "https://cdn.skypack.dev/three@0.160.1"];
-// Shared module binding: model builders are module-scope functions and must see
-// the imported Three.js namespace when an observed world becomes visible.
-let THREE;
-let GLTFLoader;
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
 
 const worldDefinitions = {
   products: { geometry: "box", scale: [1.15, 1.15, 1.15], color: 0xd7ad42, accent: 0x4bc9e8 },
@@ -84,26 +82,8 @@ function buildWorldModel(kind) {
 }
 
 async function startMarketWorld3D() {
-  try {
-    const importErrors = [];
-    for (const source of THREE_URLS) { try { THREE = await import(source); break; } catch (error) { importErrors.push({ source, message: String(error) }); } }
-    if (!THREE) throw new AggregateError(importErrors.map(x => new Error(x.message)), "All Three.js CDN sources failed");
-    const loaderModule = await import("https://esm.sh/three@0.160.1/examples/jsm/loaders/GLTFLoader.js?bundle&deps=three@0.160.1");
-    GLTFLoader = loaderModule.GLTFLoader;
-    document.documentElement.classList.add("mc-3d-library-ready");
-  } catch (error) {
-    document.documentElement.classList.add("mc-3d-unavailable");
-    console.error("Market 3D: all configured Three.js sources or GLTFLoader failed.", error);
-    document.querySelectorAll(".mc-world-art,.mc-flagship-panorama").forEach(host => {
-      host.dataset.mc3dStatus = "library-error";
-      const notice = document.createElement("span");
-      notice.className = "mc-3d-status";
-      notice.textContent = "3D unavailable: " + (error?.message || "library load failed");
-      host.append(notice);
-    });
-    return;
-  }
-
+  // Three.js and GLTFLoader are bundled into this same-origin asset at build time.
+  document.documentElement.classList.add("mc-3d-library-ready");
   const gltfLoader = new GLTFLoader();
 
   const targets = [
