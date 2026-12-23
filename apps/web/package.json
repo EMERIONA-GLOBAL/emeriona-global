@@ -7,7 +7,7 @@
   "scripts": {
     "build": "npm run test && npm run build:3d && node scripts/audit-html-links.js && node -e \"import('node:fs').then(({existsSync}) => { for (const file of ['index.html', 'styles.css', 'market-center.css', 'market-center.js', 'market-center-3d.js', 'assets/market-center-3d.bundle.js', 'market-center/index.html']) { if (!existsSync(file)) throw new Error('Missing required web file: ' + file); } console.log('EMERIONA GLOBAL web build ready, including bundled Market Center 3D runtime.'); })\"",
     "test": "node --test scripts/*.test.js",
-    "build:3d": "esbuild market-center-3d.js --bundle --format=esm --platform=browser --target=es2022 --outfile=assets/market-center-3d.bundle.js"
+    "build:3d": "esbuild market-center-3d.js --bundle --minify --legal-comments=none --format=esm --platform=browser --target=es2022 --outfile=assets/market-center-3d.bundle.js"
   },
   "dependencies": {
     "three": "0.160.1"
