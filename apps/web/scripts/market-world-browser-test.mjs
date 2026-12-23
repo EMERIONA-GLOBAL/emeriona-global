@@ -119,6 +119,12 @@ try {
   const touchMoves = await canvas.evaluate((element) => Number(element.dataset.mc3dTouchMoves || 0));
   if (touchMoves < 1) throw new Error("Android touch drag did not reach the 3D canvas");
 
+  const externalThreeRequests = [...failedRequests, ...consoleErrors.map(message => ({ url: message }))]
+    .filter(item => /esm\.sh|skypack\.dev|jsdelivr\.net|unpkg\.com/i.test(item.url || ""));
+  if (externalThreeRequests.length) {
+    throw new Error("3D runtime must be same-origin bundled; external CDN requests detected: " + JSON.stringify(externalThreeRequests));
+  }
+
   if (errors.length || failedRequests.length || consoleErrors.length) {
     throw new Error(JSON.stringify({ errors, failedRequests, consoleErrors }));
   }
@@ -126,6 +132,7 @@ try {
   const proof = {
     result: "PASS",
     mode: "Pixel 5 Android touch emulation (not a physical-device test)",
+    threeRuntime: "same-origin bundled Three.js + GLTFLoader",
     preview: url,
     hero,
     scenes,
