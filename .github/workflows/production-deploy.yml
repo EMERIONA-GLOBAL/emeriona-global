@@ -1,21 +1,29 @@
 name: EMERIONA GLOBAL Production Deploy
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
+    inputs:
+      confirm_production_deploy:
+        description: 'Explicitly authorize deployment of the production Worker and static assets'
+        type: choice
+        required: true
+        default: 'no'
+        options:
+          - 'no'
+          - 'yes'
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: emeriona-global-production
-  cancel-in-progress: true
-
+  cancel-in-progress: false
 jobs:
   deploy:
+    if: ${{  inputs.confirm_production_deploy == 'yes' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
     name: Deploy production Worker and static assets
+    environment: production
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -29,11 +37,32 @@ jobs:
       - name: Install
         run: npm install --no-audit --no-fund
 
+      - name: Require Quality Gates success on this exact commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 60); do
+            runs="$(gh run list --workflow quality-gates.yml --commit "$GITHUB_SHA" --limit 20 --json databaseId,event,headSha,status,conclusion)"
+            if echo "$runs" | jq -e --arg sha "$GITHUB_SHA" 'any(.[]; .headSha == $sha and .event == "push" and .status == "completed" and .conclusion == "success")' >/dev/null; then
+              echo "Quality Gates passed for $GITHUB_SHA."
+              exit 0
+            fi
+            if echo "$runs" | jq -e --arg sha "$GITHUB_SHA" 'any(.[]; .headSha == $sha and .event == "push" and .status == "completed" and .conclusion == "failure")' >/dev/null; then
+              echo "Quality Gates failed for $GITHUB_SHA."
+              exit 1
+            fi
+            sleep 10
+          done
+          echo "No successful Quality Gates run found for exact production commit $GITHUB_SHA."
+          exit 1
+
       - name: Deploy Worker and static assets
         run: npx wrangler deploy --config wrangler.jsonc
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PRODUCTION_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_PRODUCTION_ACCOUNT_ID }}
 
       - name: Verify production health
         shell: bash
@@ -51,9 +80,11 @@ jobs:
           BASE_URL="https://emeriona-global.emerionaglobal.workers.dev"
 
           curl -fsS "$BASE_URL/?v=${GITHUB_SHA}" -o /tmp/homepage.html
-          for marker in 'class="hero hero-reference"' 'emeriona-global-cover-en.webp' 'id="commerce"' 'id="market-center-title"' 'market-recommendations' 'market-commercial'; do
+          for marker in 'class="hero hero-reference"' 'emeriona-global-cover-en.webp' 'id="commerce" class="market-center-world"' 'id="market-world"' 'MARKET CENTER WORLD' './market-center-3d-loader.js'; do
             grep -Fq "$marker" /tmp/homepage.html || { echo "Homepage verification failed: $marker"; exit 1; }
           done
+          WORLD_COUNT="$(grep -o 'class="mc-world-card' /tmp/homepage.html | wc -l | tr -d ' ')"
+          test "$WORLD_COUNT" -ge 10 || { echo "Market Center verification failed: only $WORLD_COUNT world cards"; exit 1; }
 
           curl -fsSL "$BASE_URL/discovery.html?v=${GITHUB_SHA}" -o /tmp/discovery.html
           for marker in 'discovery-page-final.css?v=20261004-final-v1' 'Discovery Gateway'; do
@@ -76,4 +107,11 @@ jobs:
           # The Market Center is data-driven: an empty catalog is a valid production state.
           # API lifecycle verification is covered by the dedicated commerce/catalog smoke suites.
 
-          echo "Production homepage, Discovery, and Market Center verification passed."
+          # Verify the D1-backed catalog API after the separately approved D1 migration.
+          curl -fsS "$BASE_URL/api/health/ready" -o /tmp/ready.json
+          grep -Fq '"status":"ready"' /tmp/ready.json || { echo "Production database readiness verification failed"; cat /tmp/ready.json; exit 1; }
+
+          curl -fsS --get --data-urlencode "filter=all" --data-urlencode "limit=5" "$BASE_URL/api/v1/market/catalog" -o /tmp/market-catalog.json
+          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('/tmp/market-catalog.json','utf8'));if(!Array.isArray(p?.data?.items)){console.error('Market catalog API payload is invalid:',JSON.stringify(p).slice(0,500));process.exit(1)}"
+
+          echo "Production homepage, Discovery, Market Center, database readiness, and catalog API verification passed."

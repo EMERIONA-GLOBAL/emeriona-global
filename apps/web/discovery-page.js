@@ -32,7 +32,7 @@
     categoryButtons.forEach(b=>{
       const active=b.dataset.discoveryCategory===key;
       b.classList.toggle('active',active);
-      b.setAttribute('aria-selected',String(active));
+      b.setAttribute('aria-pressed',String(active));
     });
     if(key!=='all'){
       input.placeholder='Search '+categoryLabels[key]+'...';
