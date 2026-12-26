@@ -8,6 +8,16 @@ set -euo pipefail
 : "${MARKET_PREVIEW_BRANCH:?MARKET_PREVIEW_BRANCH is required}"
 : "${GITHUB_ENV:?GITHUB_ENV is required to pass the verified preview URL to later steps}"
 
+PR_HEAD_SHA="$MARKET_PREVIEW_SHA"
+APP_SOURCE_SHA="$(git log -1 --format=%H -- apps/web apps/api packages database/migrations wrangler.jsonc package.json package-lock.json)"
+if [[ -z "$APP_SOURCE_SHA" ]]; then
+  echo "FAIL: could not determine the latest application-source commit for the preview."
+  exit 1
+fi
+MARKET_PREVIEW_SHA="$APP_SOURCE_SHA"
+echo "PR head: $PR_HEAD_SHA"
+echo "Checking Cloudflare preview for latest application-source commit: $MARKET_PREVIEW_SHA"
+
 REPOSITORY="${GITHUB_REPOSITORY:-EMERIONA-GLOBAL/emeriona-global}"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
