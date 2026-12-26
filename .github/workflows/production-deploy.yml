@@ -80,9 +80,11 @@ jobs:
           BASE_URL="https://emeriona-global.emerionaglobal.workers.dev"
 
           curl -fsS "$BASE_URL/?v=${GITHUB_SHA}" -o /tmp/homepage.html
-          for marker in 'class="hero hero-reference"' 'emeriona-global-cover-en.webp' 'id="commerce"' 'id="market-center-title"' 'market-recommendations' 'market-commercial'; do
+          for marker in 'class="hero hero-reference"' 'emeriona-global-cover-en.webp' 'id="commerce" class="market-center-world"' 'id="market-world"' 'MARKET CENTER WORLD' './market-center-3d-loader.js'; do
             grep -Fq "$marker" /tmp/homepage.html || { echo "Homepage verification failed: $marker"; exit 1; }
           done
+          WORLD_COUNT="$(grep -o 'class="mc-world-card' /tmp/homepage.html | wc -l | tr -d ' ')"
+          test "$WORLD_COUNT" -ge 10 || { echo "Market Center verification failed: only $WORLD_COUNT world cards"; exit 1; }
 
           curl -fsSL "$BASE_URL/discovery.html?v=${GITHUB_SHA}" -o /tmp/discovery.html
           for marker in 'discovery-page-final.css?v=20261004-final-v1' 'Discovery Gateway'; do
