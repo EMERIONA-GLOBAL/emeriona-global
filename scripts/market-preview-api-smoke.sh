@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-: "${GITHUB_TOKEN:?GITHUB_TOKEN is required to verify the Cloudflare deployment check}"
 : "${MARKET_PREVIEW_SHA:?MARKET_PREVIEW_SHA must be the pull request head commit}"
 : "${MARKET_PREVIEW_PR:?MARKET_PREVIEW_PR is required}"
 : "${MARKET_PREVIEW_BRANCH:?MARKET_PREVIEW_BRANCH is required}"
@@ -16,9 +15,8 @@ READY=0
 BASE=""
 LAST_FAILURE="No successful exact-SHA Cloudflare check-run with an immutable commit preview URL was discovered."
 
-for attempt in {1..60}; do
+for attempt in {1..20}; do
   CHECKS="$(curl --connect-timeout 5 --max-time 20 -fsS \
-    -H "Authorization: Bearer $GITHUB_TOKEN" \
     -H "Accept: application/vnd.github+json" \
     -H "X-GitHub-Api-Version: 2022-11-28" \
     "https://api.github.com/repos/$REPOSITORY/commits/$MARKET_PREVIEW_SHA/check-runs?per_page=100" 2>/dev/null || true)"
@@ -74,8 +72,8 @@ for attempt in {1..60}; do
       fi
     fi
   fi
-  echo "Matching exact-SHA Cloudflare Workers preview not ready on attempt $attempt/60; retrying in 5 seconds. $LAST_FAILURE"
-  sleep 5
+  echo "Matching exact-SHA Cloudflare Workers preview not ready on attempt $attempt/20; retrying in 15 seconds. $LAST_FAILURE"
+  sleep 15
 done
 
 if [[ "$READY" != "1" ]]; then
