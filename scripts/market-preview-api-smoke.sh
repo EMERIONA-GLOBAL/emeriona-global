@@ -17,8 +17,8 @@ READY=0
 BASE=""
 LAST_FAILURE="No successful exact-SHA Cloudflare check-run with a branch preview alias was discovered."
 
-for attempt in {1..60}; do
-  CHECKS="$(curl --connect-timeout 5 --max-time 20 -fsS \
+for attempt in {1..90}; do
+  CHECKS="$(curl --connect-timeout 3 --max-time 5 -fsS \
     -H "Authorization: Bearer $GITHUB_TOKEN" \
     -H "Accept: application/vnd.github+json" \
     -H "X-GitHub-Api-Version: 2022-11-28" \
@@ -67,7 +67,7 @@ for attempt in {1..60}; do
       fi
     fi
   fi
-  echo "Matching exact-SHA Cloudflare Workers preview not ready on attempt $attempt/60; retrying in 10 seconds."
+  echo "Matching exact-SHA Cloudflare Workers preview not ready on attempt $attempt/90; retrying in 10 seconds."
   sleep 10
 done
 
