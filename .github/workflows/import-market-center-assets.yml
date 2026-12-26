@@ -1,0 +1,55 @@
+name: Import approved Market Center binary assets
+
+on:
+  push:
+    branches:
+      - fix/market-center-self-hosted-three
+    paths:
+      - "market-assets-import/emeriona-market-center-complete-assets.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: market-center-asset-import
+  cancel-in-progress: false
+
+jobs:
+  import-assets:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the isolated Market Center branch
+        uses: actions/checkout@v4
+        with:
+          ref: fix/market-center-self-hosted-three
+      - name: Verify import archive
+        id: archive
+        shell: bash
+        run: |
+          test -s market-assets-import/emeriona-market-center-complete-assets.zip
+          echo "present=true" >> "$GITHUB_OUTPUT"
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install isolated image validator
+        run: npm install --prefix "$RUNNER_TEMP/market-tools" --no-save --no-package-lock sharp
+      - name: Extract and validate images and GLB models
+        env:
+          MARKET_TOOLS_NODE_MODULES: ${{ runner.temp }}/market-tools/node_modules
+        run: |
+          mkdir -p "$RUNNER_TEMP/market-import"
+          unzip -q market-assets-import/emeriona-market-center-complete-assets.zip -d "$RUNNER_TEMP/market-import"
+          node scripts/import-market-center-assets.mjs "$RUNNER_TEMP/market-import"
+      - name: Remove staged archive and commit verified assets
+        run: |
+          rm market-assets-import/emeriona-market-center-complete-assets.zip
+          rmdir market-assets-import 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A apps/web/assets/market-library market-assets-import
+          git diff --cached --quiet && exit 0
+          git commit -m "assets(market): import approved world images and GLB models"
+          git push origin HEAD:fix/market-center-self-hosted-three

@@ -12,7 +12,7 @@
   "scripts": {
     "typecheck": "tsc -b --pretty false",
     "test": "npm run typecheck",
-    "build": "npm run typecheck",
+    "build": "npm run typecheck && npm run build --workspace=@emeriona-global/web",
     "quality": "npm run typecheck && npm test && npm run build"
   },
   "devDependencies": {

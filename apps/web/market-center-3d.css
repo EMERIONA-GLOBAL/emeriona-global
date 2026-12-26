@@ -1,5 +1,5 @@
 
-/* Phase 8: real-time WebGL scenes. Static artwork remains as a graceful fallback. */
+
 .mc-3d-host{position:relative;isolation:isolate}
 .mc-3d-canvas{position:absolute;z-index:2;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;opacity:.96}
 .mc-3d-canvas:active{cursor:grabbing}
@@ -13,7 +13,7 @@
 @media(max-width:760px){.mc-world-art.mc-3d-host,.mc-world-art.mc-3d-host>img{min-height:135px}.mc-flagship-panorama.mc-3d-host{min-height:260px}}
 @media(prefers-reduced-motion:reduce){.mc-3d-canvas{cursor:default}}
 
-/* Phase 8 reliability: explicit scene dimensions and touch-safe WebGL layers. */
+
 .mc-world-art.mc-3d-host{position:relative;min-height:clamp(150px,13vw,190px);height:clamp(150px,13vw,190px);overflow:hidden;isolation:isolate;background:#061a32}
 .mc-flagship-panorama.mc-3d-host{position:relative;min-height:440px;height:100%;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 65% 42%,#12619b 0%,#092b57 42%,#04152f 100%)}
 .mc-3d-host>.mc-3d-canvas{position:absolute!important;inset:0!important;z-index:4!important;display:block!important;width:100%!important;height:100%!important;min-width:100%;min-height:100%;opacity:1;pointer-events:auto;touch-action:pan-y;background:transparent}
@@ -22,7 +22,7 @@
 .mc-3d-status{position:absolute;z-index:8;inset:auto 8px 8px;padding:6px 9px;border:1px solid rgba(255,205,95,.55);border-radius:8px;background:rgba(5,18,35,.88);color:#ffe1a0;font:600 10px/1.3 system-ui,sans-serif}
 @media(max-width:760px){.mc-world-art.mc-3d-host{height:150px;min-height:150px}.mc-flagship-panorama.mc-3d-host{height:260px;min-height:260px}}
 
-/* Market library assets: photographic panorama plus independently loaded GLTF worlds. */
+
 .mc-flagship-panorama{background-size:cover;background-position:center}
 .mc-flagship-panorama>img{object-fit:cover;object-position:center;opacity:.9}
 .mc-world-art.mc-3d-host{background:radial-gradient(ellipse at 50% 42%,#174a70 0%,#08213d 62%,#06162b 100%)}
@@ -34,3 +34,363 @@
 .mc-3d-host[data-mc3d-status="model-loading"]::before{content:"Loading 3D model…";position:absolute;z-index:7;left:10px;bottom:10px;padding:6px 9px;border-radius:8px;background:#07182ee8;color:#f1d18a;font:600 11px system-ui}
 .mc-3d-host[data-mc3d-status="ready"]::before{content:"";display:none}
 .mc-3d-host[data-mc3d-status="model-error"],.mc-3d-host[data-mc3d-status="model-setup-error"],.mc-3d-host[data-mc3d-status="webgl-error"]{outline:2px solid #c75b50;outline-offset:-2px}
+
+
+
+.mc-world-card .mc-art-partner{background-image:url("../assets/market-library/images/worlds/partners.webp")}
+.mc-world-card .mc-art-service{background-image:url("../assets/market-library/images/worlds/services.webp")}
+.mc-world-card .mc-art-platform{background-image:url("../assets/market-library/images/worlds/platforms.webp")}
+.mc-world-card .mc-art-solution{background-image:url("../assets/market-library/images/worlds/solutions.webp")}
+.mc-world-card .mc-art-product{background-image:url("../assets/market-library/images/worlds/products.webp")}
+.mc-world-card .mc-art-expert{background-image:url("../assets/market-library/images/worlds/experts.webp")}
+.mc-world-card .mc-art-business{background-image:url("../assets/market-library/images/worlds/businesses.webp")}
+.mc-world-card .mc-art-offer{background-image:url("../assets/market-library/images/worlds/offers.webp")}
+.mc-world-card .mc-art-opportunity{background-image:url("../assets/market-library/images/worlds/opportunities.webp")}
+.mc-world-card .mc-world-art{background-repeat:no-repeat;background-position:center;background-size:cover}
+
+
+.mc-world-card .mc-art-digital{background-image:url("../assets/market-library/images/worlds/digital.webp")}
+
+
+
+.mc-flagship-hero{
+  background-image:linear-gradient(110deg,rgba(4,18,43,.82),rgba(5,35,69,.34)),url("../assets/market-library/images/sections/00-market-center-hero-banner.png");
+  background-size:cover;background-position:center;
+}
+.mc-world-card .mc-art-partner{background-image:linear-gradient(rgba(5,18,42,.10),rgba(5,18,42,.22)),url("../assets/market-library/images/sections/01-partners.png"),url("../assets/market-library/images/worlds/partners.webp");background-blend-mode:normal,soft-light,normal}
+.mc-world-card .mc-art-service{background-image:linear-gradient(rgba(5,18,42,.10),rgba(5,18,42,.22)),url("../assets/market-library/images/sections/02-services.png"),url("../assets/market-library/images/worlds/services.webp");background-blend-mode:normal,soft-light,normal}
+.mc-world-card .mc-art-platform{background-image:linear-gradient(rgba(5,18,42,.10),rgba(5,18,42,.22)),url("../assets/market-library/images/sections/03-platforms.png"),url("../assets/market-library/images/worlds/platforms.webp");background-blend-mode:normal,soft-light,normal}
+.mc-world-card .mc-art-solution{background-image:linear-gradient(rgba(5,18,42,.10),rgba(5,18,42,.22)),url("../assets/market-library/images/sections/04-solutions.png"),url("../assets/market-library/images/worlds/solutions.webp");background-blend-mode:normal,soft-light,normal}
+.mc-world-card .mc-art-product{background-image:linear-gradient(rgba(5,18,42,.10),rgba(5,18,42,.22)),url("../assets/market-library/images/sections/05-products.png"),url("../assets/market-library/images/worlds/products.webp");background-blend-mode:normal,soft-light,normal}
+.mc-world-card .mc-art-expert{background-image:linear-gradient(rgba(5,18,42,.10),rgba(5,18,42,.22)),url("../assets/market-library/images/sections/06-experts.png"),url("../assets/market-library/images/worlds/experts.webp");background-blend-mode:normal,soft-light,normal}
+.mc-world-card .mc-art-business{background-image:linear-gradient(rgba(5,18,42,.10),rgba(5,18,42,.22)),url("../assets/market-library/images/sections/07-businesses.png"),url("../assets/market-library/images/worlds/businesses.webp");background-blend-mode:normal,soft-light,normal}
+.mc-world-card .mc-art-offer{background-image:linear-gradient(rgba(5,18,42,.10),rgba(5,18,42,.22)),url("../assets/market-library/images/sections/08-offers.png"),url("../assets/market-library/images/worlds/offers.webp");background-blend-mode:normal,soft-light,normal}
+.mc-world-card .mc-art-opportunity{background-image:linear-gradient(rgba(5,18,42,.10),rgba(5,18,42,.22)),url("../assets/market-library/images/sections/09-opportunities.png"),url("../assets/market-library/images/worlds/opportunities.webp");background-blend-mode:normal,soft-light,normal}
+.mc-world-card .mc-art-digital{background-image:linear-gradient(rgba(5,18,42,.10),rgba(5,18,42,.22)),url("../assets/market-library/images/sections/10-digital.png"),url("../assets/market-library/images/worlds/digital.webp");background-blend-mode:normal,soft-light,normal}
+.mc-promo-stats{background-image:linear-gradient(100deg,rgba(6,22,56,.72),rgba(6,22,56,.30)),url("../assets/market-library/images/sections/11-market-stats.png");background-size:cover;background-position:center}
+.mc-promo-partners{background-image:linear-gradient(100deg,rgba(6,22,56,.76),rgba(6,22,56,.24)),url("../assets/market-library/images/sections/12-our-partners.png");background-size:cover;background-position:center}
+.mc-trust-strip>div:nth-child(1){background-image:linear-gradient(rgba(6,22,56,.62),rgba(6,22,56,.62)),url("../assets/market-library/images/sections/13-secure-trade.png")}
+.mc-trust-strip>div:nth-child(2){background-image:linear-gradient(rgba(6,22,56,.62),rgba(6,22,56,.62)),url("../assets/market-library/images/sections/14-global-reach.png")}
+.mc-trust-strip>div:nth-child(3){background-image:linear-gradient(rgba(6,22,56,.62),rgba(6,22,56,.62)),url("../assets/market-library/images/sections/15-guaranteed-quality.png")}
+.mc-trust-strip>div:nth-child(4){background-image:linear-gradient(rgba(6,22,56,.62),rgba(6,22,56,.62)),url("../assets/market-library/images/sections/16-continuous-support.png")}
+.mc-trust-strip>div:nth-child(5){background-image:linear-gradient(rgba(6,22,56,.62),rgba(6,22,56,.62)),url("../assets/market-library/images/sections/17-sustainable-growth.png")}
+.mc-trust-strip>div{background-size:cover;background-position:center;border-radius:9px}
+footer{background-image:linear-gradient(rgba(4,16,39,.72),rgba(4,16,39,.84)),url("../assets/market-library/images/sections/18-brand-footer.png");background-size:cover;background-position:center}
+.mc-promo-opportunities{background-image:linear-gradient(100deg,rgba(6,22,56,.72),rgba(6,22,56,.24)),url("../assets/market-library/images/sections/19-great-opportunities-panel.png");background-size:cover;background-position:center}
+
+
+
+.market-center-world .mc-flagship-hero{
+  position:relative;
+  display:flex;
+  align-items:stretch;
+  min-height:clamp(760px,calc(100svh - 94px),980px);
+  padding:clamp(42px,5.5vh,76px) clamp(20px,4vw,64px) 30px;
+  overflow:hidden;
+  isolation:isolate;
+  background-image:
+    linear-gradient(90deg,rgba(3,15,39,.90) 0%,rgba(4,22,51,.68) 47%,rgba(4,23,54,.22) 100%),
+    url("../assets/market-library/images/sections/00-market-center-hero-banner.png");
+  background-size:cover;
+  background-position:center center;
+  background-repeat:no-repeat;
+}
+.market-center-world .mc-flagship-hero::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:linear-gradient(180deg,rgba(2,12,31,.10),transparent 58%,rgba(2,12,31,.40));
+}
+.market-center-world .mc-flagship-inner{
+  display:grid;
+  grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
+  grid-template-rows:minmax(390px,1fr) auto;
+  align-items:center;
+  gap:clamp(20px,3vw,42px) clamp(22px,3.5vw,54px);
+  width:100%;
+  max-width:1500px;
+  min-height:0;
+  margin:auto;
+  position:relative;
+  z-index:1;
+}
+.market-center-world .mc-flagship-copy{
+  grid-column:1;
+  grid-row:1;
+  width:100%;
+  max-width:720px;
+  min-width:0;
+  padding:12px 0 8px;
+  align-self:center;
+}
+.market-center-world .mc-flagship-copy h2{
+  max-width:100%;
+  font-size:clamp(42px,5.2vw,82px);
+  line-height:.98;
+  overflow-wrap:anywhere;
+}
+.market-center-world .mc-flagship-copy h2 em{
+  display:block;
+  margin-top:.12em;
+  font-size:.78em;
+  line-height:1.06;
+  font-style:normal;
+  color:#f2cd76;
+}
+.market-center-world .mc-flagship-copy h3{
+  margin:18px 0 10px;
+  font-size:clamp(24px,2.5vw,36px);
+}
+.market-center-world .mc-flagship-copy .mc-arabic-line{
+  display:inline-flex;
+  max-width:100%;
+  margin:0 0 12px!important;
+  padding:8px 14px;
+  font-size:clamp(13px,1.1vw,16px)!important;
+}
+.market-center-world .mc-hero-ribbon{
+  max-width:100%;
+  padding:10px 16px;
+  font-size:clamp(12px,1vw,15px);
+}
+.market-center-world .mc-hero-subcopy{
+  max-width:580px;
+  margin:14px 0 0;
+  font-size:clamp(12px,1vw,14px);
+  line-height:1.65;
+}
+.market-center-world .mc-flagship-panorama{
+  grid-column:2;
+  grid-row:1;
+  align-self:stretch;
+  width:100%;
+  height:100%;
+  min-height:390px;
+  max-height:610px;
+  margin:0;
+  border:1px solid rgba(167,220,255,.32);
+  border-radius:clamp(18px,2vw,30px);
+  overflow:hidden;
+  background:#061b3a;
+  box-shadow:0 24px 70px rgba(0,0,0,.34),inset 0 0 0 1px rgba(255,255,255,.08);
+}
+.market-center-world .mc-flagship-panorama>img{
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  min-height:0;
+  object-fit:cover;
+  object-position:center;
+  opacity:1;
+}
+.market-center-world .mc-flagship-panorama::after{
+  background:linear-gradient(90deg,rgba(4,18,43,.20),transparent 30%,rgba(4,18,43,.06)),linear-gradient(0deg,rgba(4,18,43,.16),transparent 35%);
+}
+.market-center-world .mc-flagship-search{
+  grid-column:1/-1;
+  grid-row:2;
+  width:min(100%,1160px);
+  margin:0 auto;
+  padding:14px 18px;
+  display:grid;
+  grid-template-columns:minmax(210px,.72fr) minmax(0,1.28fr);
+  align-items:center;
+  gap:10px 18px;
+  border:1px solid rgba(255,211,93,.55);
+  border-radius:20px;
+  background:rgba(3,16,42,.91);
+  box-shadow:0 18px 52px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.10);
+  backdrop-filter:blur(16px);
+}
+.market-center-world .mc-flagship-search .mc-search-title{grid-column:1;grid-row:1/3;margin:0}
+.market-center-world .mc-flagship-search .mc-search-title strong{font-size:clamp(15px,1.35vw,19px);line-height:1.25}
+.market-center-world .mc-flagship-search .mc-search-title small{font-size:10px;line-height:1.45}
+.market-center-world .mc-flagship-search .mc-search-shell{
+  grid-column:2;grid-row:1;
+  min-height:46px;
+  margin:0;
+  padding:4px 5px 4px 14px;
+  border-radius:14px;
+}
+.market-center-world .mc-flagship-search .mc-search-shell button{
+  min-height:36px;
+  padding:8px 15px;
+  white-space:nowrap;
+}
+.market-center-world .mc-flagship-search .mc-quick-links{
+  grid-column:2;grid-row:2;
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:7px;
+  margin:0;
+}
+.market-center-world .mc-flagship-search .mc-quick-links button{
+  min-height:34px;
+  padding:7px 13px;
+  border-radius:999px;
+  font-size:10px;
+  line-height:1.2;
+  transition:background-color .18s ease,border-color .18s ease,color .18s ease;
+}
+.market-center-world .mc-flagship-search .mc-quick-links button:focus-visible,
+.market-center-world .mc-flagship-nav>a:focus-visible,
+.market-center-world .mc-header-tools a:focus-visible{
+  outline:2px solid #ffe39b;
+  outline-offset:3px;
+}
+.market-center-world .mc-flagship-nav>a{
+  min-width:clamp(72px,6.3vw,104px);
+  padding:10px clamp(7px,.9vw,14px);
+  gap:4px;
+}
+.market-center-world .mc-flagship-nav>a>b{
+  display:grid;
+  place-items:center;
+  min-height:29px;
+  font-size:clamp(19px,1.8vw,25px);
+  line-height:1;
+}
+.market-center-world .mc-flagship-nav>a span{
+  font-size:clamp(10px,.85vw,12px);
+  line-height:1.25;
+}
+.market-center-world .mc-flagship-nav>a small{
+  font-size:9px;
+  line-height:1.2;
+  opacity:.82;
+}
+.market-center-world .mc-flagship-nav>a.market-nav-emphasis{
+  min-width:clamp(175px,17vw,245px);
+  padding:10px 14px;
+  border:1px solid rgba(255,211,93,.62);
+  border-radius:14px;
+  background:linear-gradient(145deg,rgba(215,181,109,.20),rgba(15,95,145,.20));
+  box-shadow:0 8px 24px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.10);
+}
+.market-center-world .mc-flagship-nav>a.market-nav-emphasis strong{
+  font-size:clamp(9px,.8vw,11px);
+  line-height:1.25;
+}
+.market-center-world .mc-flagship-nav>a.market-nav-emphasis small{color:#f2d58c;opacity:1}
+@media(max-width:980px){
+  .market-center-world .mc-flagship-hero{
+    min-height:0;
+    padding:34px 20px 24px;
+  }
+  .market-center-world .mc-flagship-inner{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-rows:auto auto;
+    gap:22px;
+  }
+  .market-center-world .mc-flagship-copy h2{font-size:clamp(36px,5.4vw,58px)}
+  .market-center-world .mc-flagship-panorama{min-height:360px;max-height:480px}
+  .market-center-world .mc-flagship-search{grid-template-columns:minmax(0,1fr);gap:10px}
+  .market-center-world .mc-flagship-search .mc-search-title,
+  .market-center-world .mc-flagship-search .mc-search-shell,
+  .market-center-world .mc-flagship-search .mc-quick-links{grid-column:1;grid-row:auto}
+}
+@media(max-width:760px){
+  .market-center-world .mc-flagship-hero{
+    padding:24px 14px 18px;
+    background-position:58% center;
+  }
+  .market-center-world .mc-flagship-inner{
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:14px;
+  }
+  .market-center-world .mc-flagship-copy{padding:4px 2px 0}
+  .market-center-world .mc-flagship-copy h2{font-size:clamp(34px,8.5vw,54px)}
+  .market-center-world .mc-flagship-copy h3{font-size:clamp(22px,6vw,29px)}
+  .market-center-world .mc-flagship-panorama{
+    order:2;
+    width:100%;
+    height:clamp(250px,66vw,390px);
+    min-height:250px;
+    max-height:none;
+    margin:0;
+    border-radius:16px;
+  }
+  .market-center-world .mc-flagship-search{
+    order:3;
+    width:100%;
+    padding:13px;
+    border-radius:16px;
+  }
+  .market-center-world .mc-flagship-search .mc-search-title strong{font-size:16px}
+  .market-center-world .mc-flagship-search .mc-search-shell{
+    grid-template-columns:auto minmax(0,1fr) auto;
+    gap:7px;
+    padding:5px 6px 5px 10px;
+  }
+  .market-center-world .mc-flagship-search .mc-search-shell input{font-size:13px}
+  .market-center-world .mc-flagship-search .mc-search-shell button{padding:8px 11px;font-size:10px}
+  .market-center-world .mc-flagship-search .mc-quick-links{gap:6px}
+  .market-center-world .mc-flagship-search .mc-quick-links button{min-height:33px;padding:7px 10px;font-size:9px}
+  .market-center-world .mc-flagship-nav>a{min-width:72px}
+  .market-center-world .mc-flagship-nav>a.market-nav-emphasis{min-width:168px}
+}
+@media(max-width:420px){
+  .market-center-world .mc-flagship-hero{padding-inline:12px}
+  .market-center-world .mc-flagship-copy h2{font-size:clamp(31px,8.1vw,40px)}
+  .market-center-world .mc-flagship-panorama{height:245px;min-height:245px}
+  .market-center-world .mc-flagship-search .mc-search-shell{grid-template-columns:auto minmax(0,1fr)}
+  .market-center-world .mc-flagship-search .mc-search-shell button{grid-column:1/-1;width:100%}
+  .market-center-world .mc-flagship-search .mc-quick-links button{flex:1 1 auto}
+}
+@media(prefers-reduced-motion:reduce){
+  .market-center-world .mc-flagship-search .mc-quick-links button{transition:none}
+}
+
+
+/* Mobile title visibility and opening-position correction */
+.market-center-world .mc-flagship-copy h2{
+  margin-top:clamp(10px,2.2vh,22px);
+}
+.market-center-world .mc-flagship-copy h2>.mc-title-line{
+  display:block;
+  width:100%;
+  white-space:nowrap;
+  overflow:visible;
+  overflow-wrap:normal;
+  letter-spacing:-.025em;
+}
+.market-center-world .mc-flagship-copy h2>em{
+  display:block;
+  white-space:nowrap;
+  overflow-wrap:normal;
+  font-size:.68em;
+  letter-spacing:-.025em;
+}
+@media(max-width:760px){
+  .market-center-world .mc-flagship-hero{
+    padding-top:48px;
+  }
+  .market-center-world .mc-flagship-copy{
+    padding-top:8px;
+  }
+  .market-center-world .mc-flagship-copy h2{
+    margin-top:12px;
+    font-size:clamp(32px,8.4vw,46px);
+    line-height:1.04;
+  }
+  .market-center-world .mc-flagship-copy h2>em{
+    margin-top:.16em;
+    font-size:.66em;
+    line-height:1.12;
+  }
+}
+@media(max-width:360px){
+  .market-center-world .mc-flagship-copy h2{
+    font-size:clamp(29px,8.1vw,32px);
+  }
+  .market-center-world .mc-flagship-copy h2>em{
+    font-size:.64em;
+  }
+}
