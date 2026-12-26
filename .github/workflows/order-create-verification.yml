@@ -1,6 +1,7 @@
 name: Order Create Production Verification
 
 on:
+  workflow_dispatch:
   push:
     branches: [commercial-order-create-verification]
   pull_request:
@@ -11,6 +12,8 @@ permissions:
 
 jobs:
   verify:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    environment: production
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
