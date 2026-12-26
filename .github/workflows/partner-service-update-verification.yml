@@ -1,6 +1,7 @@
 name: Partner Service Update Production Verification
 
 on:
+  workflow_dispatch:
   push:
     branches: [commercial-partner-service-update]
   pull_request:
@@ -18,7 +19,8 @@ permissions:
 
 jobs:
   verify:
-    if: github.event_name == 'push' || github.event.pull_request.number == 33
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    environment: production
     runs-on: ubuntu-latest
     steps:
       - name: Checkout PR head

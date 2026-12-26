@@ -11,6 +11,8 @@ permissions:
 
 jobs:
   verify-c1-cloudflare:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    environment: production
     name: Verify C1 runtime and D1
     runs-on: ubuntu-latest
     steps:
