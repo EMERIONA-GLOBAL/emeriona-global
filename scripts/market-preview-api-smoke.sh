@@ -16,7 +16,7 @@ READY=0
 BASE=""
 LAST_FAILURE="No successful exact-SHA Cloudflare check-run with an immutable commit preview URL was discovered."
 
-for attempt in {1..24}; do
+for attempt in {1..60}; do
   CHECKS="$(curl --connect-timeout 5 --max-time 20 -fsS \
     -H "Authorization: Bearer $GITHUB_TOKEN" \
     -H "Accept: application/vnd.github+json" \
@@ -74,7 +74,7 @@ for attempt in {1..24}; do
       fi
     fi
   fi
-  echo "Matching exact-SHA Cloudflare Workers preview not ready on attempt $attempt/24; retrying in 5 seconds. $LAST_FAILURE"
+  echo "Matching exact-SHA Cloudflare Workers preview not ready on attempt $attempt/60; retrying in 5 seconds. $LAST_FAILURE"
   sleep 5
 done
 
