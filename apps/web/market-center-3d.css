@@ -37,13 +37,16 @@
 
 
 /* Independently generated category artwork, paired with each GLB scene. */
-.mc-world-card .mc-art-partner{background-image:url("../assets/market-library/images/partners.svg")}
-.mc-world-card .mc-art-service{background-image:url("../assets/market-library/images/services.svg")}
-.mc-world-card .mc-art-platform{background-image:url("../assets/market-library/images/platforms.svg")}
-.mc-world-card .mc-art-solution{background-image:url("../assets/market-library/images/solutions.svg")}
-.mc-world-card .mc-art-product{background-image:url("../assets/market-library/images/products.svg")}
-.mc-world-card .mc-art-expert{background-image:url("../assets/market-library/images/experts.svg")}
-.mc-world-card .mc-art-business{background-image:url("../assets/market-library/images/businesses.svg")}
-.mc-world-card .mc-art-offer{background-image:url("../assets/market-library/images/offers.svg")}
-.mc-world-card .mc-art-opportunity{background-image:url("../assets/market-library/images/opportunities.svg")}
+.mc-world-card .mc-art-partner{background-image:url("../assets/market-library/images/worlds/partners.webp")}
+.mc-world-card .mc-art-service{background-image:url("../assets/market-library/images/worlds/services.webp")}
+.mc-world-card .mc-art-platform{background-image:url("../assets/market-library/images/worlds/platforms.webp")}
+.mc-world-card .mc-art-solution{background-image:url("../assets/market-library/images/worlds/solutions.webp")}
+.mc-world-card .mc-art-product{background-image:url("../assets/market-library/images/worlds/products.webp")}
+.mc-world-card .mc-art-expert{background-image:url("../assets/market-library/images/worlds/experts.webp")}
+.mc-world-card .mc-art-business{background-image:url("../assets/market-library/images/worlds/businesses.webp")}
+.mc-world-card .mc-art-offer{background-image:url("../assets/market-library/images/worlds/offers.webp")}
+.mc-world-card .mc-art-opportunity{background-image:url("../assets/market-library/images/worlds/opportunities.webp")}
 .mc-world-card .mc-world-art{background-repeat:no-repeat;background-position:center;background-size:cover}
+
+/* Independent Digital world artwork, paired with digital.glb and digital.gltf. */
+.mc-world-card .mc-art-digital{background-image:url("../assets/market-library/images/worlds/digital.webp")}
