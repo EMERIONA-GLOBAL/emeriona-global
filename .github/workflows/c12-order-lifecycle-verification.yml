@@ -2,17 +2,14 @@ name: EMERIONA GLOBAL C12 Order Lifecycle Verification
 # v1.0.4 — activated on default branch for post-merge production verification
 
 on:
-  push:
-    branches:
-      - main
-      - architecture/c12-order-lifecycle
-
+  workflow_dispatch:
 permissions:
   contents: read
 
 jobs:
   verify-c12:
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - name: Wait for Quality Gates on this exact head
         env:

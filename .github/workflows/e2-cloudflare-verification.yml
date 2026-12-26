@@ -1,10 +1,6 @@
 name: EMERIONA GLOBAL E2 Cloudflare Verification
 
 on:
-  push:
-    branches:
-      - 'architecture/e2-api-gateway'
-      - 'architecture/ha-1-availability'
   workflow_dispatch:
 
 permissions:
@@ -13,6 +9,7 @@ permissions:
 jobs:
   verify-cloudflare:
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - name: Checkout
         uses: actions/checkout@v4

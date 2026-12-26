@@ -1,14 +1,12 @@
 name: EMERIONA GLOBAL C6 Cloudflare Verification
 on:
-  push:
-    branches:
-      - architecture/c6-returns-refunds
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify-c6:
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

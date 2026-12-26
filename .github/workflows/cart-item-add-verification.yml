@@ -1,17 +1,7 @@
 name: Cart Item Add Production Verification
 
 on:
-  push:
-    branches: [commercial-cart-item-add-verification]
-  pull_request:
-    branches: [main]
-    paths:
-      - 'packages/application/src/**'
-      - 'packages/infrastructure/src/**'
-      - 'packages/runtime/src/**'
-      - 'scripts/cart-item-add-production-smoke.sh'
-      - '.github/workflows/cart-item-add-verification.yml'
-
+  workflow_dispatch:
 permissions:
   contents: read
 
@@ -19,6 +9,7 @@ jobs:
   verify:
     if: github.event_name == 'push' || github.event.pull_request.number != ''
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - name: Checkout verification head
         uses: actions/checkout@v4

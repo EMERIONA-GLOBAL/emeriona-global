@@ -1,17 +1,5 @@
 name: EMERIONA GLOBAL Partner Update Production Verification
 on:
-  push:
-    branches:
-      - commercial-partner-update
-  pull_request:
-    branches:
-      - main
-    paths:
-      - '.github/workflows/partner-update-production-verification.yml'
-      - 'packages/application/**'
-      - 'packages/infrastructure/**'
-      - 'packages/runtime/**'
-      - 'scripts/partner-update-production-smoke.sh'
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,6 +9,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

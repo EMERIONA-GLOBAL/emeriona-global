@@ -1,8 +1,5 @@
 name: EMERIONA GLOBAL HA-1 Identity Authorization Verification
 on:
-  push:
-    branches:
-      - architecture/ha1-identity-authorization
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,6 +9,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

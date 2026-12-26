@@ -1,14 +1,12 @@
 name: EMERIONA GLOBAL C4 Cloudflare Verification
 on:
-  push:
-    branches:
-      - architecture/c4-billing-settlement-clean
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify-c4:
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

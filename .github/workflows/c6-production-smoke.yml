@@ -1,14 +1,12 @@
 name: EMERIONA GLOBAL C6 Production Smoke
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - architecture/c6-returns-refunds
 permissions:
   contents: read
 jobs:
   smoke-c6:
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

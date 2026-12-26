@@ -1,12 +1,5 @@
 name: EMERIONA GLOBAL Catalog Product Update Verification
 on:
-  push:
-    branches:
-      - main
-      - commercial-catalog-product-update-production
-  pull_request:
-    branches:
-      - main
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,6 +9,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - uses: actions/checkout@v4
         with:

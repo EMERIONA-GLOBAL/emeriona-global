@@ -1,16 +1,12 @@
 name: EMERIONA GLOBAL Billing Query Production Verification
 on:
-  push:
-    branches:
-      - feature/billing-query-20260920
-  pull_request:
-    branches:
-      - main
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

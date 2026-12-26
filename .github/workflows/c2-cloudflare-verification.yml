@@ -1,9 +1,6 @@
 name: EMERIONA GLOBAL C2 Cloudflare Verification
 
 on:
-  push:
-    branches:
-      - 'architecture/c2-commerce-operations'
   workflow_dispatch:
 
 permissions:
@@ -13,6 +10,7 @@ jobs:
   verify-c2-commerce:
     name: Verify C2 production commerce flow
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - name: Checkout
         uses: actions/checkout@v4
