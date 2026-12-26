@@ -15,8 +15,8 @@ READY=0
 BASE=""
 LAST_FAILURE="No successful exact-SHA Cloudflare check-run with an immutable commit preview URL was discovered."
 
-for attempt in {1..20}; do
-  CHECKS="$(curl --connect-timeout 5 --max-time 20 -fsS \
+for attempt in {1..12}; do
+  CHECKS="$(curl --connect-timeout 3 --max-time 8 -fsS \
     -H "Accept: application/vnd.github+json" \
     -H "X-GitHub-Api-Version: 2022-11-28" \
     "https://api.github.com/repos/$REPOSITORY/commits/$MARKET_PREVIEW_SHA/check-runs?per_page=100" 2>/dev/null || true)"
@@ -72,8 +72,8 @@ for attempt in {1..20}; do
       fi
     fi
   fi
-  echo "Matching exact-SHA Cloudflare Workers preview not ready on attempt $attempt/20; retrying in 15 seconds. $LAST_FAILURE"
-  sleep 15
+  echo "Matching exact-SHA Cloudflare Workers preview not ready on attempt $attempt/12; retrying in 5 seconds. $LAST_FAILURE"
+  sleep 5
 done
 
 if [[ "$READY" != "1" ]]; then
