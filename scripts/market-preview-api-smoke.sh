@@ -15,7 +15,7 @@ trap 'rm -rf "$TMP"' EXIT
 echo "Waiting for a successful Cloudflare Workers Builds check for exact commit $MARKET_PREVIEW_SHA"
 READY=0
 BASE=""
-LAST_FAILURE="No successful exact-SHA Cloudflare check-run with a branch preview alias was discovered."
+LAST_FAILURE="No successful exact-SHA Cloudflare check-run with a immutable commit preview URL was discovered."
 
 for attempt in {1..90}; do
   CHECKS="$(curl --connect-timeout 3 --max-time 5 -fsS \
@@ -35,12 +35,12 @@ for attempt in {1..90}; do
     ' <<<"$CHECKS" | tail -n 1)"
 
     if [[ -n "$SUMMARY" ]]; then
-      CANDIDATE_BASE="$(sed -n 's/^Preview Alias URL: *//p' <<<"$SUMMARY" | tail -n 1 | tr -d '\r')"
-      if [[ "$CANDIDATE_BASE" == https://*workers.dev ]] && [[ "$CANDIDATE_BASE" == *"$BRANCH_SLUG"* ]]; then
+      CANDIDATE_BASE="$(sed -n 's/^Preview URL: *//p' <<<"$SUMMARY" | tail -n 1 | tr -d '\r')"
+      if [[ "$CANDIDATE_BASE" == https://*workers.dev ]]; then
         BASE="$CANDIDATE_BASE"
         echo "Found successful exact-SHA Cloudflare preview alias: $BASE"
       else
-        LAST_FAILURE="Cloudflare check succeeded, but its Preview Alias URL did not match the expected branch slug. Candidate: ${CANDIDATE_BASE:-<missing>}"
+        LAST_FAILURE="Cloudflare check succeeded, but its immutable Preview URL was missing or invalid. Candidate: ${CANDIDATE_BASE:-<missing>}"
       fi
     else
       LAST_FAILURE="No successful exact-SHA emeriona-global Cloudflare Workers Builds summary was returned by the GitHub Checks API."
