@@ -94,14 +94,28 @@ async function startMarketWorld3D() {
     }))
   ].filter(item => item.host);
 
+  // Keep only scenes near the viewport alive. Leaving the viewport releases
+  // the WebGL context; re-entering creates it again. This avoids accumulating
+  // up to eleven simultaneous GPU contexts on mobile browsers.
+  const activeScenes = new WeakMap();
   const observer = new IntersectionObserver(entries => {
     entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      observer.unobserve(entry.target);
       const target = targets.find(item => item.host === entry.target);
-      if (target) createScene(target.host, target.kind);
+      if (!target) return;
+      if (entry.isIntersecting) {
+        if (!activeScenes.has(entry.target)) {
+          const cleanup = createScene(target.host, target.kind);
+          if (cleanup) activeScenes.set(entry.target, cleanup);
+        }
+      } else {
+        const cleanup = activeScenes.get(entry.target);
+        if (cleanup) {
+          cleanup();
+          activeScenes.delete(entry.target);
+        }
+      }
     });
-  }, { rootMargin: "180px 0px" });
+  }, { rootMargin: "0px" });
 
   targets.forEach(({host}) => {
     host.classList.add("mc-3d-host");
@@ -111,7 +125,7 @@ async function startMarketWorld3D() {
   function showSceneError(host, message) { let notice=host.querySelector(".mc-3d-status"); if(!notice){notice=document.createElement("span");notice.className="mc-3d-status";host.append(notice);} notice.textContent=message;notice.setAttribute("role","status"); }
 
   function createScene(host, kind) {
-    if (host.dataset.mc3dReady) return;
+    if (host.dataset.mc3dReady) return null;
     host.dataset.mc3dReady = "true";
     const canvas = document.createElement("canvas");
     canvas.className = "mc-3d-canvas";
@@ -131,7 +145,7 @@ async function startMarketWorld3D() {
       notice.textContent = "WebGL unavailable: " + (error?.message || "renderer initialization failed");
       host.append(notice);
       console.error("Market 3D: WebGL renderer initialization failed for", kind, error);
-      return;
+      return null;
     }
     host.dataset.mc3dStatus = "initializing";
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65));
@@ -149,7 +163,20 @@ async function startMarketWorld3D() {
     host.dataset.mc3dStatus = "model-loading";
     const modelName = kind === "hero" ? "world-hub" : kind;
     const modelUrl = new URL("../assets/market-library/models/" + modelName + ".glb", window.location.href).href;
+    let disposed = false;
+    const disposeObject3D = root => {
+      root.traverse(object => {
+        if (object.geometry) object.geometry.dispose();
+        if (!object.material) return;
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        materials.forEach(material => {
+          Object.values(material).forEach(value => { if (value && value.isTexture) value.dispose(); });
+          material.dispose();
+        });
+      });
+    };
     gltfLoader.load(modelUrl, gltf => {
+      if (disposed) { disposeObject3D(gltf.scene); return; }
       try {
         const imported = gltf.scene;
         const bounds = new Box3().setFromObject(imported);
@@ -176,14 +203,51 @@ async function startMarketWorld3D() {
     canvas.addEventListener("pointermove",e=>{if(!dragging)return;canvas.dataset.mc3dTouchMoves=String(Number(canvas.dataset.mc3dTouchMoves||0)+1);velocityY+=(e.clientX-lastX)*.0009;velocityX+=(e.clientY-lastY)*.0009;lastX=e.clientX;lastY=e.clientY;});
     const stop=()=>{dragging=false;delete canvas.dataset.mc3dDragging;};
     canvas.addEventListener("pointerup",stop);canvas.addEventListener("pointercancel",stop);
-    let frame=0,visible=true;
-    const visibility=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;});
-    visibility.observe(host);
-    const resize=new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);});
+    let frame = 0;
+    const resize = new ResizeObserver(() => {
+      const width = host.clientWidth, height = host.clientHeight;
+      if (!width || !height || disposed) return;
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height, false);
+    });
     resize.observe(host);
-    const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function animate(){if(!host.isConnected){cancelAnimationFrame(frame);resize.disconnect();visibility.disconnect();renderer.dispose();return;}if(visible){if(!reduced&&!dragging){model.rotation.y+=.0025+velocityY;model.rotation.x=Math.max(-.35,Math.min(.35,model.rotation.x+velocityX*.15));velocityX*=.97;velocityY*=.97;}try{renderer.render(scene,camera);}catch(error){host.dataset.mc3dStatus="render-error";console.error("Market 3D render failed for",kind,error);cancelAnimationFrame(frame);return;}}frame=requestAnimationFrame(animate);}
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const cleanup = () => {
+      if (disposed) return;
+      disposed = true;
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      disposeObject3D(model);
+      renderer.dispose();
+      renderer.forceContextLoss();
+      canvas.remove();
+      delete host.dataset.mc3dReady;
+      delete host.dataset.mc3dLoaded;
+      delete host.dataset.mc3dMeshes;
+      host.dataset.mc3dStatus = "suspended";
+    };
+    function animate() {
+      if (disposed) return;
+      if (!host.isConnected) { cleanup(); return; }
+      if (!reduced && !dragging) {
+        model.rotation.y += .0025 + velocityY;
+        model.rotation.x = Math.max(-.35, Math.min(.35, model.rotation.x + velocityX * .15));
+        velocityX *= .97;
+        velocityY *= .97;
+      }
+      try {
+        renderer.render(scene, camera);
+      } catch (error) {
+        host.dataset.mc3dStatus = "render-error";
+        console.error("Market 3D render failed for", kind, error);
+        cleanup();
+        return;
+      }
+      frame = requestAnimationFrame(animate);
+    }
     animate();
+    return cleanup;
   }
 }
 
