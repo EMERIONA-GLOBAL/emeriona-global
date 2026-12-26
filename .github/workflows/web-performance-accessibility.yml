@@ -32,13 +32,9 @@ jobs:
           npx playwright install chromium
 
       - name: Verify all 11 GLTF scenes, image requests, WebGL rendering and mobile touch
-        env:
-          MARKET_PREVIEW_URL: ${{ env.MARKET_PREVIEW_URL }}/market-center/
-        run: node apps/web/scripts/market-world-browser-test.mjs
+        run: MARKET_PREVIEW_URL="${MARKET_PREVIEW_URL%/}/market-center/" node apps/web/scripts/market-world-browser-test.mjs
 
       - name: Bind Lighthouse desktop and mobile audits to the verified preview
-        env:
-          MARKET_PREVIEW_URL: ${{ env.MARKET_PREVIEW_URL }}
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
