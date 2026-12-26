@@ -14,7 +14,7 @@ trap 'rm -rf "$TMP"' EXIT
 echo "Waiting for a successful Cloudflare Workers Builds check for exact commit $MARKET_PREVIEW_SHA"
 READY=0
 BASE=""
-LAST_FAILURE="No successful exact-SHA Cloudflare check-run with a branch preview alias was discovered."
+LAST_FAILURE="No successful exact-SHA Cloudflare check-run with an immutable commit preview URL was discovered."
 
 for attempt in {1..60}; do
   CHECKS="$(curl --connect-timeout 5 --max-time 20 -fsS \
@@ -37,7 +37,7 @@ for attempt in {1..60}; do
       CANDIDATE_BASE="$(sed -n 's/^Preview URL: *//p' <<<"$SUMMARY" | tail -n 1 | tr -d '\r')"
       if [[ "$CANDIDATE_BASE" == https://*workers.dev ]]; then
         BASE="$CANDIDATE_BASE"
-        echo "Found successful exact-SHA Cloudflare preview alias: $BASE"
+        echo "Found successful exact-SHA Cloudflare commit preview: $BASE"
       else
         LAST_FAILURE="Cloudflare check succeeded, but its immutable commit Preview URL was missing or invalid. Candidate: ${CANDIDATE_BASE:-<missing>}"
       fi
@@ -51,7 +51,7 @@ for attempt in {1..60}; do
   if [[ -n "$BASE" ]]; then
     PAGE_STATUS="$(curl --connect-timeout 5 --max-time 20 -sS -o "$TMP/market.html" -w '%{http_code}' "$BASE/market-center/" 2>/dev/null || true)"
     if [[ "$PAGE_STATUS" != "200" ]]; then
-      LAST_FAILURE="Preview alias responded HTTP ${PAGE_STATUS:-<no response>} for /market-center/."
+      LAST_FAILURE="Commit preview responded HTTP ${PAGE_STATUS:-<no response>} for /market-center/."
     elif ! grep -q "EMERIONA MARKET CENTER" "$TMP/market.html"; then
       LAST_FAILURE="Market Center HTML did not contain the expected page marker."
     else
