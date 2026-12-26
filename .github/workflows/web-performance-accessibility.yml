@@ -1,0 +1,28 @@
+name: EMERIONA GLOBAL Web Performance and Accessibility Audit
+
+on:
+  pull_request:
+    branches: [main, 'execution/**']
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run Lighthouse against isolated static web build
+        run: npx --yes @lhci/cli@0.15.1 autorun --config=.lighthouserc.json
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emeriona-web-lighthouse
+          path: .lighthouseci
+          if-no-files-found: ignore
+          include-hidden-files: true
+          retention-days: 14

@@ -5,6 +5,7 @@
   "description": "EMERIONA GLOBAL institutional web experience",
   "type": "module",
   "scripts": {
-    "build": "node -e \"import('node:fs').then(({existsSync}) => { for (const file of ['index.html', 'styles.css']) { if (!existsSync(file)) throw new Error('Missing required web file: ' + file); } console.log('EMERIONA GLOBAL web build ready.'); })\""
+    "test": "node --test scripts/*.test.js",
+    "build": "npm run test && node scripts/audit-html-links.js && node -e \"import('node:fs').then(({existsSync}) => { for (const file of ['index.html', 'styles.css']) { if (!existsSync(file)) throw new Error('Missing required web file: ' + file); } console.log('EMERIONA GLOBAL web build ready.'); })\""
   }
 }
