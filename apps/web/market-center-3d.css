@@ -50,3 +50,31 @@
 
 /* Independent Digital world artwork, paired with digital.glb and digital.gltf. */
 .mc-world-card .mc-art-digital{background-image:url("../assets/market-library/images/worlds/digital.webp")}
+
+
+/* Bind every approved section illustration to its corresponding Market Center surface.
+   Keep the independent WebP world art and real GLB scene layers intact. */
+.mc-flagship-hero{
+  background-image:linear-gradient(110deg,rgba(4,18,43,.82),rgba(5,35,69,.34)),url("../assets/market-library/images/sections/00-market-center-hero-banner.png");
+  background-size:cover;background-position:center;
+}
+.mc-world-card .mc-art-partner{background-image:linear-gradient(rgba(5,18,42,.10),rgba(5,18,42,.22)),url("../assets/market-library/images/sections/01-partners.png"),url("../assets/market-library/images/worlds/partners.webp");background-blend-mode:normal,soft-light,normal}
+.mc-world-card .mc-art-service{background-image:linear-gradient(rgba(5,18,42,.10),rgba(5,18,42,.22)),url("../assets/market-library/images/sections/02-services.png"),url("../assets/market-library/images/worlds/services.webp");background-blend-mode:normal,soft-light,normal}
+.mc-world-card .mc-art-platform{background-image:linear-gradient(rgba(5,18,42,.10),rgba(5,18,42,.22)),url("../assets/market-library/images/sections/03-platforms.png"),url("../assets/market-library/images/worlds/platforms.webp");background-blend-mode:normal,soft-light,normal}
+.mc-world-card .mc-art-solution{background-image:linear-gradient(rgba(5,18,42,.10),rgba(5,18,42,.22)),url("../assets/market-library/images/sections/04-solutions.png"),url("../assets/market-library/images/worlds/solutions.webp");background-blend-mode:normal,soft-light,normal}
+.mc-world-card .mc-art-product{background-image:linear-gradient(rgba(5,18,42,.10),rgba(5,18,42,.22)),url("../assets/market-library/images/sections/05-products.png"),url("../assets/market-library/images/worlds/products.webp");background-blend-mode:normal,soft-light,normal}
+.mc-world-card .mc-art-expert{background-image:linear-gradient(rgba(5,18,42,.10),rgba(5,18,42,.22)),url("../assets/market-library/images/sections/06-experts.png"),url("../assets/market-library/images/worlds/experts.webp");background-blend-mode:normal,soft-light,normal}
+.mc-world-card .mc-art-business{background-image:linear-gradient(rgba(5,18,42,.10),rgba(5,18,42,.22)),url("../assets/market-library/images/sections/07-businesses.png"),url("../assets/market-library/images/worlds/businesses.webp");background-blend-mode:normal,soft-light,normal}
+.mc-world-card .mc-art-offer{background-image:linear-gradient(rgba(5,18,42,.10),rgba(5,18,42,.22)),url("../assets/market-library/images/sections/08-offers.png"),url("../assets/market-library/images/worlds/offers.webp");background-blend-mode:normal,soft-light,normal}
+.mc-world-card .mc-art-opportunity{background-image:linear-gradient(rgba(5,18,42,.10),rgba(5,18,42,.22)),url("../assets/market-library/images/sections/09-opportunities.png"),url("../assets/market-library/images/worlds/opportunities.webp");background-blend-mode:normal,soft-light,normal}
+.mc-world-card .mc-art-digital{background-image:linear-gradient(rgba(5,18,42,.10),rgba(5,18,42,.22)),url("../assets/market-library/images/sections/10-digital.png"),url("../assets/market-library/images/worlds/digital.webp");background-blend-mode:normal,soft-light,normal}
+.mc-promo-stats{background-image:linear-gradient(100deg,rgba(6,22,56,.72),rgba(6,22,56,.30)),url("../assets/market-library/images/sections/11-market-stats.png");background-size:cover;background-position:center}
+.mc-promo-partners{background-image:linear-gradient(100deg,rgba(6,22,56,.76),rgba(6,22,56,.24)),url("../assets/market-library/images/sections/12-our-partners.png");background-size:cover;background-position:center}
+.mc-trust-strip>div:nth-child(1){background-image:linear-gradient(rgba(6,22,56,.62),rgba(6,22,56,.62)),url("../assets/market-library/images/sections/13-secure-trade.png")}
+.mc-trust-strip>div:nth-child(2){background-image:linear-gradient(rgba(6,22,56,.62),rgba(6,22,56,.62)),url("../assets/market-library/images/sections/14-global-reach.png")}
+.mc-trust-strip>div:nth-child(3){background-image:linear-gradient(rgba(6,22,56,.62),rgba(6,22,56,.62)),url("../assets/market-library/images/sections/15-guaranteed-quality.png")}
+.mc-trust-strip>div:nth-child(4){background-image:linear-gradient(rgba(6,22,56,.62),rgba(6,22,56,.62)),url("../assets/market-library/images/sections/16-continuous-support.png")}
+.mc-trust-strip>div:nth-child(5){background-image:linear-gradient(rgba(6,22,56,.62),rgba(6,22,56,.62)),url("../assets/market-library/images/sections/17-sustainable-growth.png")}
+.mc-trust-strip>div{background-size:cover;background-position:center;border-radius:9px}
+footer{background-image:linear-gradient(rgba(4,16,39,.72),rgba(4,16,39,.84)),url("../assets/market-library/images/sections/18-brand-footer.png");background-size:cover;background-position:center}
+.mc-promo-opportunities{background-image:linear-gradient(100deg,rgba(6,22,56,.72),rgba(6,22,56,.24)),url("../assets/market-library/images/sections/19-great-opportunities-panel.png");background-size:cover;background-position:center}
