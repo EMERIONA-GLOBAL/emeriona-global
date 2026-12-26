@@ -12,6 +12,7 @@ const browser = await chromium.launch({
 const errors = [];
 const failedRequests = [];
 const consoleErrors = [];
+const marketImageResponses = new Map();
 const page = await browser.newPage({
   ...devices["Pixel 5"],
   viewport: { width: 393, height: 851 },
@@ -21,6 +22,12 @@ const page = await browser.newPage({
 });
 
 page.on("pageerror", (error) => errors.push(error.message));
+page.on("response", (response) => {
+  const responseUrl = new URL(response.url());
+  if (responseUrl.pathname.includes("/assets/market-library/images/")) {
+    marketImageResponses.set(responseUrl.pathname.split("/").pop(), response.status());
+  }
+});
 page.on("console", (message) => {
   if (message.type() === "error") consoleErrors.push(message.text());
 });
@@ -46,6 +53,14 @@ try {
       await world.elementHandle(),
       { timeout: 30000 },
     );
+  }
+
+  for (const selector of [".mc-flagship-promos", ".mc-trust-strip", "footer"]) {
+    const target = page.locator(selector);
+    if (await target.count()) {
+      await target.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(250);
+    }
   }
 
   const heroLocator = page.locator(".mc-flagship-panorama");
@@ -119,6 +134,28 @@ try {
   const touchMoves = await canvas.evaluate((element) => Number(element.dataset.mc3dTouchMoves || 0));
   if (touchMoves < 1) throw new Error("Android touch drag did not reach the 3D canvas");
 
+  const expectedImages = [
+    "hero-panorama.webp",
+    "00-market-center-hero-banner.png",
+    "01-partners.png", "02-services.png", "03-platforms.png", "04-solutions.png",
+    "05-products.png", "06-experts.png", "07-businesses.png", "08-offers.png",
+    "09-opportunities.png", "10-digital.png", "11-market-stats.png",
+    "12-our-partners.png", "13-secure-trade.png", "14-global-reach.png",
+    "15-guaranteed-quality.png", "16-continuous-support.png",
+    "17-sustainable-growth.png", "18-brand-footer.png",
+    "19-great-opportunities-panel.png",
+    "partners.webp", "services.webp", "platforms.webp", "solutions.webp",
+    "products.webp", "experts.webp", "businesses.webp", "offers.webp",
+    "opportunities.webp", "digital.webp"
+  ];
+  const missingImages = expectedImages.filter(name => marketImageResponses.get(name) !== 200);
+  if (missingImages.length) {
+    throw new Error("Approved Market Center image assets were not successfully requested: " + JSON.stringify({
+      missingImages,
+      responses: Object.fromEntries(marketImageResponses)
+    }));
+  }
+
   const externalThreeRequests = [...failedRequests, ...consoleErrors.map(message => ({ url: message }))]
     .filter(item => /esm\.sh|skypack\.dev|jsdelivr\.net|unpkg\.com/i.test(item.url || ""));
   if (externalThreeRequests.length) {
@@ -137,6 +174,8 @@ try {
     hero,
     scenes,
     touchMoves,
+    marketImages: Object.fromEntries(marketImageResponses),
+    expectedImageCount: expectedImages.length,
     errors,
     failedRequests,
     consoleErrors,
