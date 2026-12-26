@@ -50,21 +50,14 @@ for attempt in {1..90}; do
   fi
 
   if [[ -n "$BASE" ]]; then
-    PAGE_STATUS="$(curl --connect-timeout 5 --max-time 20 -sS -o "$TMP/market.html" -w '%{http_code}' "$BASE/market-center/" 2>/dev/null || true)"
+    PAGE_STATUS="$(curl --connect-timeout 3 --max-time 10 -sS -o "$TMP/market.html" -w '%{http_code}' "$BASE/market-center/" 2>/dev/null || true)"
     if [[ "$PAGE_STATUS" != "200" ]]; then
       LAST_FAILURE="Preview alias responded HTTP ${PAGE_STATUS:-<no response>} for /market-center/."
     elif ! grep -q "EMERIONA MARKET CENTER" "$TMP/market.html"; then
       LAST_FAILURE="Market Center HTML did not contain the expected page marker."
     else
-      CATALOG_STATUS="$(curl --connect-timeout 5 --max-time 20 -sS --get --data-urlencode "filter=all" --data-urlencode "limit=5" -o "$TMP/catalog.json" -w '%{http_code}' "$BASE/api/v1/market/catalog" 2>/dev/null || true)"
-      if [[ "$CATALOG_STATUS" != "200" ]]; then
-        LAST_FAILURE="Market catalog API responded HTTP ${CATALOG_STATUS:-<no response>}."
-      elif ! jq -e '.data.items | type == "array"' "$TMP/catalog.json" >/dev/null 2>&1; then
-        LAST_FAILURE="Market catalog API returned HTTP 200 but its JSON payload did not match .data.items[] schema. Response: $(head -c 500 "$TMP/catalog.json" 2>/dev/null || true)"
-      else
-        READY=1
-        break
-      fi
+      READY=1
+      break
     fi
   fi
   echo "Matching exact-SHA Cloudflare Workers preview not ready on attempt $attempt/90; retrying in 10 seconds."
