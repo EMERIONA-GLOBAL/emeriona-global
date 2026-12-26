@@ -80,16 +80,17 @@ fi
 printf 'MARKET_PREVIEW_URL=%s\n' "$BASE" >> "$GITHUB_ENV"
 echo "PASS: verified Cloudflare Workers check-run and branch preview URL $BASE for exact commit $MARKET_PREVIEW_SHA."
 
-curl -fsS "$BASE/" -o "$TMP/home.html"
+curl --connect-timeout 5 --max-time 20 -fsS "$BASE/" -o "$TMP/home.html"
 grep -q 'href="./market-center/"' "$TMP/home.html"
 grep -q 'rel="canonical" href="https://emeriona-global.emerionaglobal.workers.dev/market-center/"' "$TMP/market.html"
 grep -q 'assets/logo/emeriona-global-mark.svg' "$TMP/market.html"
-curl -sSI "$BASE/market-center/" -o "$TMP/preview-headers.txt"
+curl --connect-timeout 5 --max-time 20 -sSI "$BASE/market-center/" -o "$TMP/preview-headers.txt"
 grep -Eiq '^x-robots-tag:[[:space:]]*noindex' "$TMP/preview-headers.txt"
 echo "PASS: Cloudflare preview is protected from search indexing."
 
 for filter in all products services offers partners; do
-  curl -fsS --get --data-urlencode "filter=$filter" --data-urlencode "limit=100" "$BASE/api/v1/market/catalog" -o "$TMP/$filter.json"
+  echo "Checking catalog filter: $filter"
+  curl --connect-timeout 5 --max-time 20 -fsS --get --data-urlencode "filter=$filter" --data-urlencode "limit=100" "$BASE/api/v1/market/catalog" -o "$TMP/$filter.json"
   jq -e --arg filter "$filter" '
     .data as $data |
     ($data.items | type == "array") and
@@ -112,19 +113,19 @@ done
 
 mapfile -t product_ids < <(jq -r '.data.items[] | select(.type == "product") | .id' "$TMP/all.json" | head -n 5)
 for id in "${product_ids[@]}"; do
-  curl -fsS --get --data-urlencode "id=$id" "$BASE/api/v1/products/query" -o "$TMP/product.json"
+  curl --connect-timeout 5 --max-time 20 -fsS --get --data-urlencode "id=$id" "$BASE/api/v1/products/query" -o "$TMP/product.json"
   jq -e --arg id "$id" '.data.product.id == $id and .data.product.status == "PUBLISHED" and (.data.categories | type == "array")' "$TMP/product.json" >/dev/null
   echo "PASS: published product detail '$id' resolves through the public entity API."
 done
 
 mapfile -t service_ids < <(jq -r '.data.items[] | select(.type == "service") | .id' "$TMP/all.json" | head -n 5)
 for id in "${service_ids[@]}"; do
-  curl -fsS --get --data-urlencode "id=$id" "$BASE/api/v1/services/query" -o "$TMP/service.json"
+  curl --connect-timeout 5 --max-time 20 -fsS --get --data-urlencode "id=$id" "$BASE/api/v1/services/query" -o "$TMP/service.json"
   jq -e --arg id "$id" '.data.service.id == $id and .data.service.status == "PUBLISHED" and (.data.categories | type == "array")' "$TMP/service.json" >/dev/null
   echo "PASS: published service detail '$id' resolves through the public entity API."
 done
 
-INVALID_STATUS="$(curl -sS -o "$TMP/invalid.json" -w '%{http_code}' --get --data-urlencode 'filter=not-a-market-filter' "$BASE/api/v1/market/catalog")"
+INVALID_STATUS="$(curl --connect-timeout 5 --max-time 20 -sS -o "$TMP/invalid.json" -w '%{http_code}' --get --data-urlencode 'filter=not-a-market-filter' "$BASE/api/v1/market/catalog")"
 test "$INVALID_STATUS" = "400"
 echo "PASS: unsupported catalog filters are rejected with HTTP 400."
 echo "PASS: Cloudflare preview Market Center page and live D1-backed catalog integration."
