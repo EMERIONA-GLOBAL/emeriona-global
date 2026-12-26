@@ -28,7 +28,7 @@ for attempt in {1..60}; do
       .check_runs[]
       | select(.head_sha == $sha)
       | select(.app.slug == "cloudflare-workers-and-pages")
-      | select(.name == "Workers Builds: emerionaglobal")
+      | select(.name == "Workers Builds: emeriona-global")
       | select(.status == "completed" and .conclusion == "success")
       | .output.summary // empty
     ' <<<"$CHECKS" | tail -n 1)"
@@ -42,7 +42,7 @@ for attempt in {1..60}; do
         LAST_FAILURE="Cloudflare check succeeded, but its immutable commit Preview URL was missing or invalid. Candidate: ${CANDIDATE_BASE:-<missing>}"
       fi
     else
-      LAST_FAILURE="No successful exact-SHA emerionaglobal Cloudflare Workers Builds summary was returned by the GitHub Checks API."
+      LAST_FAILURE="No successful exact-SHA emeriona-global API Worker Cloudflare Workers Builds summary was returned by the GitHub Checks API."
     fi
   else
     LAST_FAILURE="GitHub Checks API did not return a valid check_runs array for the exact commit."
