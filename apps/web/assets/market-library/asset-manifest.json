@@ -1,0 +1,269 @@
+{
+  "schemaVersion": 1,
+  "project": "EMERIONA GLOBAL MARKET CENTER WORLD",
+  "sourceBranch": "fix/market-center-self-hosted-three",
+  "policy": "Preserve original GLB/GLTF models and all supplied image assets as independent files. WebP category artwork is paired with matching world models; source/reference artwork remains separate.",
+  "worlds": [
+    {
+      "world": "partners",
+      "image": "apps/web/assets/market-library/images/worlds/partners.webp",
+      "glb": "apps/web/assets/market-library/models/partners.glb",
+      "gltf": "apps/web/assets/market-library/models/partners.gltf",
+      "sourceSha": "20da7abf491f0db04f1ab572dc2a9398c67d2ad6",
+      "bytes": 28400
+    },
+    {
+      "world": "services",
+      "image": "apps/web/assets/market-library/images/worlds/services.webp",
+      "glb": "apps/web/assets/market-library/models/services.glb",
+      "gltf": "apps/web/assets/market-library/models/services.gltf",
+      "sourceSha": "9c1bd6af1abab3d117b44c9ab040da1e59e3414c",
+      "bytes": 22242
+    },
+    {
+      "world": "platforms",
+      "image": "apps/web/assets/market-library/images/worlds/platforms.webp",
+      "glb": "apps/web/assets/market-library/models/platforms.glb",
+      "gltf": "apps/web/assets/market-library/models/platforms.gltf",
+      "sourceSha": "ffb02b238ac9cc1f22bf8d5091a17caf972d7dac",
+      "bytes": 20180
+    },
+    {
+      "world": "solutions",
+      "image": "apps/web/assets/market-library/images/worlds/solutions.webp",
+      "glb": "apps/web/assets/market-library/models/solutions.glb",
+      "gltf": "apps/web/assets/market-library/models/solutions.gltf",
+      "sourceSha": "68d20cb4e40ab4b7cc43bc6e448cda4ea1494dee",
+      "bytes": 23048
+    },
+    {
+      "world": "products",
+      "image": "apps/web/assets/market-library/images/worlds/products.webp",
+      "glb": "apps/web/assets/market-library/models/products.glb",
+      "gltf": "apps/web/assets/market-library/models/products.gltf",
+      "sourceSha": "634139fc2982d0ac829650a6fb2e3e7ff5c232c5",
+      "bytes": 22902
+    },
+    {
+      "world": "experts",
+      "image": "apps/web/assets/market-library/images/worlds/experts.webp",
+      "glb": "apps/web/assets/market-library/models/experts.glb",
+      "gltf": "apps/web/assets/market-library/models/experts.gltf",
+      "sourceSha": "a0f808079a5625903946b05adf6b0aff84a131e9",
+      "bytes": 27918
+    },
+    {
+      "world": "businesses",
+      "image": "apps/web/assets/market-library/images/worlds/businesses.webp",
+      "glb": "apps/web/assets/market-library/models/businesses.glb",
+      "gltf": "apps/web/assets/market-library/models/businesses.gltf",
+      "sourceSha": "601656d2f7ca30aa34de7d1f55d96b7d47b59908",
+      "bytes": 31172
+    },
+    {
+      "world": "offers",
+      "image": "apps/web/assets/market-library/images/worlds/offers.webp",
+      "glb": "apps/web/assets/market-library/models/offers.glb",
+      "gltf": "apps/web/assets/market-library/models/offers.gltf",
+      "sourceSha": "06b4c0e6ee95b110a575580ea9738d8559a78825",
+      "bytes": 29692
+    },
+    {
+      "world": "opportunities",
+      "image": "apps/web/assets/market-library/images/worlds/opportunities.webp",
+      "glb": "apps/web/assets/market-library/models/opportunities.glb",
+      "gltf": "apps/web/assets/market-library/models/opportunities.gltf",
+      "sourceSha": "209c86d16dfa9eee8281b69cf74a4b3641ef4c27",
+      "bytes": 24854
+    },
+    {
+      "world": "digital",
+      "image": "apps/web/assets/market-library/images/worlds/digital.webp",
+      "glb": "apps/web/assets/market-library/models/digital.glb",
+      "gltf": "apps/web/assets/market-library/models/digital.gltf",
+      "sourceSha": "4079beb675fb1fbac422754d267e29e4a8780473",
+      "bytes": 22992
+    }
+  ],
+  "sections": [
+    {
+      "file": "apps/web/assets/market-library/images/sections/00-market-center-hero-banner.png",
+      "role": "hero-banner",
+      "sourceSha": "88284c5f4d119d97980d3f388579064fadc8d46d",
+      "bytes": 504435
+    },
+    {
+      "file": "apps/web/assets/market-library/images/sections/01-partners.png",
+      "role": "world-section",
+      "sourceSha": "67593509091a8172e8bd1292eda295586bef7426",
+      "bytes": 111665
+    },
+    {
+      "file": "apps/web/assets/market-library/images/sections/02-services.png",
+      "role": "world-section",
+      "sourceSha": "461781b5ad6dd2fc261a0681098bd05675d9cca8",
+      "bytes": 99151
+    },
+    {
+      "file": "apps/web/assets/market-library/images/sections/03-platforms.png",
+      "role": "world-section",
+      "sourceSha": "ff70caad19a50194befb1e11e50d812fb94b64bb",
+      "bytes": 89356
+    },
+    {
+      "file": "apps/web/assets/market-library/images/sections/04-solutions.png",
+      "role": "world-section",
+      "sourceSha": "e4e3f09cee1b4c6e5455c037247a471bf0ec4fc6",
+      "bytes": 103790
+    },
+    {
+      "file": "apps/web/assets/market-library/images/sections/05-products.png",
+      "role": "world-section",
+      "sourceSha": "5cb136af41912687d62852c4c87e93d3a8e62fa2",
+      "bytes": 101044
+    },
+    {
+      "file": "apps/web/assets/market-library/images/sections/06-experts.png",
+      "role": "world-section",
+      "sourceSha": "2347c6d9d93e3502fffe640958b2d32c5ff28df6",
+      "bytes": 105073
+    },
+    {
+      "file": "apps/web/assets/market-library/images/sections/07-businesses.png",
+      "role": "world-section",
+      "sourceSha": "46dc597fd18cb60b6d4244b18d34c0984214975d",
+      "bytes": 111929
+    },
+    {
+      "file": "apps/web/assets/market-library/images/sections/08-offers.png",
+      "role": "world-section",
+      "sourceSha": "df14e9b25d41f34793069f1d09d7fb851f2643e9",
+      "bytes": 83361
+    },
+    {
+      "file": "apps/web/assets/market-library/images/sections/09-opportunities.png",
+      "role": "world-section",
+      "sourceSha": "4b87b2ac29260ae2aef8321b01dc1d9b85a21783",
+      "bytes": 82289
+    },
+    {
+      "file": "apps/web/assets/market-library/images/sections/10-digital.png",
+      "role": "world-section",
+      "sourceSha": "32ed78d80493de90a4d97c8bedc084fcef4b0fb1",
+      "bytes": 99673
+    },
+    {
+      "file": "apps/web/assets/market-library/images/sections/11-market-stats.png",
+      "role": "market-highlight",
+      "sourceSha": "8b4c0869607d43de2c61a437c6e0f342c9b39086",
+      "bytes": 232718
+    },
+    {
+      "file": "apps/web/assets/market-library/images/sections/12-our-partners.png",
+      "role": "market-highlight",
+      "sourceSha": "085c338e07c7410f432bc31c1eccf737e2647cdf",
+      "bytes": 291314
+    },
+    {
+      "file": "apps/web/assets/market-library/images/sections/13-secure-trade.png",
+      "role": "trust-feature",
+      "sourceSha": "ba3c0cf393818371454b8edd5f6ce8ecd98e56f5",
+      "bytes": 48066
+    },
+    {
+      "file": "apps/web/assets/market-library/images/sections/14-global-reach.png",
+      "role": "trust-feature",
+      "sourceSha": "a2f068403799fedff7a781154c0b7f3fe6f5914d",
+      "bytes": 52812
+    },
+    {
+      "file": "apps/web/assets/market-library/images/sections/15-guaranteed-quality.png",
+      "role": "trust-feature",
+      "sourceSha": "c864abadb3c9395f3fa01b745713befe05babe2a",
+      "bytes": 50947
+    },
+    {
+      "file": "apps/web/assets/market-library/images/sections/16-continuous-support.png",
+      "role": "trust-feature",
+      "sourceSha": "e7d5b7ac3d730a4c5593fa18fa8f380d365074b0",
+      "bytes": 43270
+    },
+    {
+      "file": "apps/web/assets/market-library/images/sections/17-sustainable-growth.png",
+      "role": "trust-feature",
+      "sourceSha": "baed5441b7c6b22826dd62e7014b27ea701eb71c",
+      "bytes": 43240
+    },
+    {
+      "file": "apps/web/assets/market-library/images/sections/18-brand-footer.png",
+      "role": "brand-footer",
+      "sourceSha": "f89e86cb244dcea3006f18a8b932ecce4c5629a3",
+      "bytes": 250979
+    },
+    {
+      "file": "apps/web/assets/market-library/images/sections/19-great-opportunities-panel.png",
+      "role": "market-highlight",
+      "sourceSha": "6829d973383b4d89f5d536f885ba6845f4a8515a",
+      "bytes": 106983
+    }
+  ],
+  "references": [
+    {
+      "file": "apps/web/assets/market-library/references/market-center-category-layout-source.png",
+      "sourceSha": "c2a2a5f9d42fc386f58e213e6d9ab1b14efdbb0e",
+      "bytes": 2534348
+    },
+    {
+      "file": "apps/web/assets/market-library/references/market-center-concept-source-1.png",
+      "sourceSha": "9a14da3b308921929ff99bfccdc502d583e899d4",
+      "bytes": 2666639
+    },
+    {
+      "file": "apps/web/assets/market-library/references/market-center-concept-source-2.png",
+      "sourceSha": "f886e69642f9b4703c97d5b9132cb8cf429efa01",
+      "bytes": 2767493
+    },
+    {
+      "file": "apps/web/assets/market-library/references/market-center-concept-source-3.png",
+      "sourceSha": "ffc140b2c39f8f1643909fcd54d8ebf1b982fb56",
+      "bytes": 2587327
+    },
+    {
+      "file": "apps/web/assets/market-library/references/market-center-homepage-main-reference.png",
+      "sourceSha": "4384a544b3688ca8f40de8f67a85fdac867edff2",
+      "bytes": 2517889
+    },
+    {
+      "file": "apps/web/assets/market-library/references/market-center-new-hero-scene.png",
+      "sourceSha": "6272f2fe7caa59272d96e09265997a2809094b66",
+      "bytes": 2522072
+    },
+    {
+      "file": "apps/web/assets/market-library/references/market-center-panels-source.png",
+      "sourceSha": "f12a5e53ff05b824b763b2fb6f5d337f45119dea",
+      "bytes": 2222326
+    },
+    {
+      "file": "apps/web/assets/market-library/references/market-center-category-source-reference.webp",
+      "sourceSha": "6150e1faaa6987c52df8d47565836739947144dd",
+      "bytes": 116104
+    },
+    {
+      "file": "apps/web/assets/market-library/references/market-center-homepage-reference.webp",
+      "sourceSha": "5ed17aa5fe102ef254957e82056864d5739f6771",
+      "bytes": 124736
+    },
+    {
+      "file": "apps/web/assets/market-library/references/world-hub-source.webp",
+      "sourceSha": "4e13277e901c013c0a76dbd43f5b89f8f79d5d30",
+      "bytes": 33744
+    }
+  ],
+  "hero": {
+    "image": "apps/web/assets/market-library/images/hero-panorama.webp",
+    "worldModel": "apps/web/assets/market-library/models/world-hub.glb",
+    "worldModelGltf": "apps/web/assets/market-library/models/world-hub.gltf",
+    "sourceSha": "a6ccf96dd8898cefac410aba9cf0738594e023f6",
+    "bytes": 71618
+  }
+}
