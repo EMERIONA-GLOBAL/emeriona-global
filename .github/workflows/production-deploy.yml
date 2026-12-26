@@ -107,4 +107,11 @@ jobs:
           # The Market Center is data-driven: an empty catalog is a valid production state.
           # API lifecycle verification is covered by the dedicated commerce/catalog smoke suites.
 
-          echo "Production homepage, Discovery, and Market Center verification passed."
+          # Verify the D1-backed catalog API after the separately approved D1 migration.
+          curl -fsS "$BASE_URL/api/health/ready" -o /tmp/ready.json
+          grep -Fq '"status":"ready"' /tmp/ready.json || { echo "Production database readiness verification failed"; cat /tmp/ready.json; exit 1; }
+
+          curl -fsS --get --data-urlencode "filter=all" --data-urlencode "limit=5" "$BASE_URL/api/v1/market/catalog" -o /tmp/market-catalog.json
+          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('/tmp/market-catalog.json','utf8'));if(!Array.isArray(p?.data?.items)){console.error('Market catalog API payload is invalid:',JSON.stringify(p).slice(0,500));process.exit(1)}"
+
+          echo "Production homepage, Discovery, Market Center, database readiness, and catalog API verification passed."
