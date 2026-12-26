@@ -8,7 +8,6 @@ set -euo pipefail
 : "${GITHUB_ENV:?GITHUB_ENV is required to pass the verified preview URL to later steps}"
 
 REPOSITORY="${GITHUB_REPOSITORY:-EMERIONA-GLOBAL/emeriona-global}"
-BRANCH_SLUG="${MARKET_PREVIEW_BRANCH//\//-}"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
@@ -35,12 +34,12 @@ for attempt in {1..60}; do
     ' <<<"$CHECKS" | tail -n 1)"
 
     if [[ -n "$SUMMARY" ]]; then
-      CANDIDATE_BASE="$(sed -n 's/^Preview Alias URL: *//p' <<<"$SUMMARY" | tail -n 1 | tr -d '\r')"
-      if [[ "$CANDIDATE_BASE" == https://*workers.dev ]] && [[ "$CANDIDATE_BASE" == *"$BRANCH_SLUG"* ]]; then
+      CANDIDATE_BASE="$(sed -n 's/^Preview URL: *//p' <<<"$SUMMARY" | tail -n 1 | tr -d '\r')"
+      if [[ "$CANDIDATE_BASE" == https://*workers.dev ]]; then
         BASE="$CANDIDATE_BASE"
         echo "Found successful exact-SHA Cloudflare preview alias: $BASE"
       else
-        LAST_FAILURE="Cloudflare check succeeded, but its Preview Alias URL did not match the expected branch slug. Candidate: ${CANDIDATE_BASE:-<missing>}"
+        LAST_FAILURE="Cloudflare check succeeded, but its immutable commit Preview URL was missing or invalid. Candidate: ${CANDIDATE_BASE:-<missing>}"
       fi
     else
       LAST_FAILURE="No successful exact-SHA emerionaglobal Cloudflare Workers Builds summary was returned by the GitHub Checks API."
