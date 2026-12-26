@@ -1,5 +1,6 @@
 name: EMERIONA GLOBAL Billing Query Production Verification
 on:
+  workflow_dispatch:
   push:
     branches:
       - feature/billing-query-20260920
@@ -10,6 +11,8 @@ permissions:
   contents: read
 jobs:
   verify:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    environment: production
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
