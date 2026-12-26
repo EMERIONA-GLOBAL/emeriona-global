@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+: "${GITHUB_TOKEN:?GITHUB_TOKEN is required to read the exact-SHA Cloudflare check}"
+
 : "${MARKET_PREVIEW_SHA:?MARKET_PREVIEW_SHA must be the pull request head commit}"
 : "${MARKET_PREVIEW_PR:?MARKET_PREVIEW_PR is required}"
 : "${MARKET_PREVIEW_BRANCH:?MARKET_PREVIEW_BRANCH is required}"
@@ -17,6 +19,7 @@ LAST_FAILURE="No successful exact-SHA Cloudflare check-run with an immutable com
 
 for attempt in {1..90}; do
   CHECKS="$(curl --connect-timeout 3 --max-time 5 -fsS \
+    -H "Authorization: Bearer $GITHUB_TOKEN" \
     -H "Accept: application/vnd.github+json" \
     -H "X-GitHub-Api-Version: 2022-11-28" \
     "https://api.github.com/repos/$REPOSITORY/commits/$MARKET_PREVIEW_SHA/check-runs?per_page=100" 2>/dev/null || true)"
