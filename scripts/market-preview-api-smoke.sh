@@ -16,7 +16,7 @@ READY=0
 BASE=""
 LAST_FAILURE="No successful exact-SHA Cloudflare check-run with an immutable commit preview URL was discovered."
 
-for attempt in {1..12}; do
+for attempt in {1..24}; do
   CHECKS="$(curl --connect-timeout 5 --max-time 20 -fsS \
     -H "Authorization: Bearer $GITHUB_TOKEN" \
     -H "Accept: application/vnd.github+json" \
@@ -49,12 +49,19 @@ for attempt in {1..12}; do
   fi
 
   if [[ -n "$BASE" ]]; then
-    PAGE_STATUS="$(curl --connect-timeout 5 --max-time 20 -sS -o "$TMP/market.html" -w '%{http_code}' "$BASE/market-center/" 2>/dev/null || true)"
+    PAGE_STATUS="$(curl --connect-timeout 5 --max-time 20 -sS -o "$TMP/home.html" -w '%{http_code}' "$BASE/" 2>/dev/null || true)"
     if [[ "$PAGE_STATUS" != "200" ]]; then
-      LAST_FAILURE="Commit preview responded HTTP ${PAGE_STATUS:-<no response>} for /market-center/."
-    elif ! grep -q "EMERIONA MARKET CENTER" "$TMP/market.html"; then
-      LAST_FAILURE="Market Center HTML did not contain the expected page marker."
+      LAST_FAILURE="Commit preview responded HTTP ${PAGE_STATUS:-<no response>} for the official homepage."
+    elif ! grep -q 'id="commerce" class="market-center-world"' "$TMP/home.html" ||
+         ! grep -q 'id="market-world"' "$TMP/home.html" ||
+         ! grep -q 'MARKET CENTER WORLD' "$TMP/home.html" ||
+         ! grep -q './market-center-3d-loader.js' "$TMP/home.html"; then
+      LAST_FAILURE="Official homepage does not contain the integrated approved Market Center section and its 3D loader."
     else
+      WORLD_COUNT="$(grep -o 'class="mc-world-card' "$TMP/home.html" | wc -l | tr -d ' ')"
+      if [[ "$WORLD_COUNT" -lt 10 ]]; then
+        LAST_FAILURE="Official homepage contains only $WORLD_COUNT Market Center world cards; expected at least 10."
+      else
       CATALOG_STATUS="$(curl --connect-timeout 5 --max-time 20 -sS --get --data-urlencode "filter=all" --data-urlencode "limit=5" -o "$TMP/catalog.json" -w '%{http_code}' "$BASE/api/v1/market/catalog" 2>/dev/null || true)"
       if [[ "$CATALOG_STATUS" != "200" ]]; then
         LAST_FAILURE="Market catalog API responded HTTP ${CATALOG_STATUS:-<no response>}."
@@ -64,9 +71,10 @@ for attempt in {1..12}; do
         READY=1
         break
       fi
+      fi
     fi
   fi
-  echo "Matching exact-SHA Cloudflare Workers preview not ready on attempt $attempt/12; retrying in 5 seconds. $LAST_FAILURE"
+  echo "Matching exact-SHA Cloudflare Workers preview not ready on attempt $attempt/24; retrying in 5 seconds. $LAST_FAILURE"
   sleep 5
 done
 
@@ -80,12 +88,13 @@ printf 'MARKET_PREVIEW_URL=%s\n' "$BASE" >> "$GITHUB_ENV"
 echo "PASS: verified Cloudflare Workers check-run and branch preview URL $BASE for exact commit $MARKET_PREVIEW_SHA."
 
 curl --connect-timeout 5 --max-time 20 -fsS "$BASE/" -o "$TMP/home.html"
-grep -q 'href="./market-center/"' "$TMP/home.html"
-grep -q 'rel="canonical" href="https://emeriona-global.emerionaglobal.workers.dev/market-center/"' "$TMP/market.html"
-grep -q 'assets/logo/emeriona-global-mark.svg' "$TMP/market.html"
-curl --connect-timeout 5 --max-time 20 -sSI "$BASE/market-center/" -o "$TMP/preview-headers.txt"
+curl --connect-timeout 5 --max-time 20 -fsS "$BASE/market-center/" -o "$TMP/market.html"
+grep -q 'MARKET CENTER WORLD' "$TMP/home.html"
+grep -q 'id="commerce" class="market-center-world"' "$TMP/home.html"
+grep -q 'assets/logo/emeriona-global-mark.svg' "$TMP/home.html"
+curl --connect-timeout 5 --max-time 20 -sSI "$BASE/" -o "$TMP/preview-headers.txt"
 grep -Eiq '^x-robots-tag:[[:space:]]*noindex' "$TMP/preview-headers.txt"
-echo "PASS: Cloudflare preview is protected from search indexing."
+echo "PASS: official homepage serves the integrated Market Center; preview is protected from search indexing."
 
 for filter in all products services offers partners; do
   echo "Checking catalog filter: $filter"
