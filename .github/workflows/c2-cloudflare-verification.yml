@@ -11,6 +11,8 @@ permissions:
 
 jobs:
   verify-c2-commerce:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    environment: production
     name: Verify C2 production commerce flow
     runs-on: ubuntu-latest
     steps:
