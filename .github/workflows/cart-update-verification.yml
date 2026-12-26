@@ -1,6 +1,7 @@
 name: Cart Update Production Verification
 
 on:
+  workflow_dispatch:
   push:
     branches: [commercial-cart-update-api]
   pull_request:
@@ -18,7 +19,8 @@ permissions:
 
 jobs:
   verify:
-    if: github.event_name == 'push' || github.event.pull_request.number == 35
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    environment: production
     runs-on: ubuntu-latest
     steps:
       - name: Checkout verification head
