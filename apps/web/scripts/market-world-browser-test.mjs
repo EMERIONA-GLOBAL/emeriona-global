@@ -36,6 +36,7 @@ page.on("requestfailed", (request) => {
 });
 
 try {
+  await page.addInitScript(() => { window.__MC3D_PROOF__ = true; });
   const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
   if (!response?.ok()) throw new Error("Market Center HTTP " + response?.status());
 
@@ -54,25 +55,18 @@ try {
       await world.elementHandle(),
       { timeout: 30000 },
     );
-    const sceneProof = await world.evaluate((element) => {
-      const canvas = element.querySelector("canvas.mc-3d-canvas");
-      const gl = canvas && (canvas.getContext("webgl2") || canvas.getContext("webgl"));
-      let renderedPixels = 0;
-      if (gl) {
-        const pixels = new Uint8Array(canvas.width * canvas.height * 4);
-        gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
-        for (let index = 3; index < pixels.length; index += 4) {
-          if (pixels[index] > 8) renderedPixels += 1;
-        }
-      }
-      return {
-        world: element.closest(".mc-world-card")?.id,
-        status: element.dataset.mc3dStatus,
-        model: element.dataset.mc3dLoaded,
-        canvas: Boolean(canvas),
-        renderedPixels,
-      };
-    });
+    await page.waitForFunction(
+      (element) => Number(element.dataset.mc3dRenderedPixels || 0) > 10,
+      await world.elementHandle(),
+      { timeout: 15000 },
+    );
+    const sceneProof = await world.evaluate((element) => ({
+      world: element.closest(".mc-world-card")?.id,
+      status: element.dataset.mc3dStatus,
+      model: element.dataset.mc3dLoaded,
+      canvas: Boolean(element.querySelector("canvas.mc-3d-canvas")),
+      renderedPixels: Number(element.dataset.mc3dRenderedPixels || 0),
+    }));
     sceneProofs.push(sceneProof);
   }
 
@@ -93,6 +87,11 @@ try {
     null,
     { timeout: 30000 },
   );
+  await page.waitForFunction(
+    () => Number(document.querySelector(".mc-flagship-panorama")?.dataset.mc3dRenderedPixels || 0) > 10,
+    null,
+    { timeout: 15000 },
+  );
 
   const scenes = sceneProofs;
 
@@ -101,12 +100,13 @@ try {
     model: element.dataset.mc3dLoaded,
     canvas: Boolean(element.querySelector("canvas.mc-3d-canvas")),
     image: Boolean(element.querySelector("img")?.complete && element.querySelector("img")?.naturalWidth > 0),
+    renderedPixels: Number(element.dataset.mc3dRenderedPixels || 0),
   }));
 
   if (scenes.length !== 10 || scenes.some((scene) => scene.status !== "ready" || scene.renderedPixels < 10)) {
     throw new Error("3D world scene failures: " + JSON.stringify({ hero, scenes }));
   }
-  if (hero.status !== "ready" || !hero.canvas || !hero.image) {
+  if (hero.status !== "ready" || !hero.canvas || !hero.image || hero.renderedPixels < 10) {
     throw new Error("Flagship 3D panorama failed: " + JSON.stringify(hero));
   }
 
