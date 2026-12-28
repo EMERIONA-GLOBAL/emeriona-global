@@ -55,3 +55,12 @@ jobs:
         env:
           MARKET_PREVIEW_URL: http://127.0.0.1:4173/market-center/
         run: node apps/web/scripts/market-world-browser-test.mjs
+      - name: Upload browser proof artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: market-center-browser-proof
+          path: |
+            market-world-browser-proof.json
+            market-world-browser-proof.png
+          if-no-files-found: ignore
