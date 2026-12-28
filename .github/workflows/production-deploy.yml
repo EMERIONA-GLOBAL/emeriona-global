@@ -27,6 +27,9 @@ jobs:
       - name: Install
         run: npm install --no-audit --no-fund
 
+      - name: Build Market Center static assets and bundled 3D runtime
+        run: npm run build --workspace=@emeriona-global/web
+
       - name: Deploy Worker and static assets
         run: npx wrangler deploy --config wrangler.jsonc
         env:
@@ -47,6 +50,27 @@ jobs:
           set -euo pipefail
 
           BASE_URL="https://emeriona-global.emerionaglobal.workers.dev"
+
+          # Verify the dedicated Market Center route and its generated same-origin 3D runtime.
+          curl -fsSL "$BASE_URL/market-center/?v=${GITHUB_SHA}" -o /tmp/market-center.html
+          for marker in 'EMERIONA MARKET CENTER WORLD' 'class="mc-flagship-panorama"' 'market-center-3d-loader.js' 'mc-world-art'; do
+            grep -Fq "$marker" /tmp/market-center.html || { echo "Market Center HTML verification failed: $marker"; exit 1; }
+          done
+
+          curl -fsS "$BASE_URL/assets/market-center-3d.bundle.js?v=${GITHUB_SHA}" -o /tmp/market-center-3d.bundle.js
+          test -s /tmp/market-center-3d.bundle.js || { echo "Market Center 3D bundle is missing or empty"; exit 1; }
+          grep -q 'WebGLRenderer' /tmp/market-center-3d.bundle.js || { echo "Market Center 3D bundle does not contain Three.js runtime"; exit 1; }
+
+          # Verify all eleven original GLB worlds are served as valid glTF binary files.
+          for model in world-hub products services platforms solutions digital experts businesses partners offers opportunities; do
+            curl -fsS "$BASE_URL/assets/market-library/models/${model}.glb?v=${GITHUB_SHA}" -o "/tmp/${model}.glb"
+            node -e "const fs=require('fs');const b=fs.readFileSync('/tmp/${model}.glb');if(b.length<20||b.subarray(0,4).toString()!=='glTF'||b.readUInt32LE(4)!==2){console.error('Invalid GLB: ${model}',b.length);process.exit(1)}"
+          done
+
+          # Verify the flagship panorama is served as a real WebP image.
+          curl -fsS "$BASE_URL/assets/market-library/images/hero-panorama.webp?v=${GITHUB_SHA}" -o /tmp/market-center-hero.webp
+          node -e "const fs=require('fs');const b=fs.readFileSync('/tmp/market-center-hero.webp');if(b.length<16||b.subarray(0,4).toString()!=='RIFF'||b.subarray(8,12).toString()!=='WEBP'){console.error('Invalid Market Center panorama');process.exit(1)}"
+
 
           curl -fsS "$BASE_URL/?v=${GITHUB_SHA}" -o /tmp/homepage.html
           for marker in 'class="hero hero-reference"' 'emeriona-global-cover-en.webp' 'id="commerce"' 'id="market-center-title"' 'market-recommendations' 'market-commercial'; do
