@@ -5,28 +5,40 @@ Working branch: `safety/ci-production-isolation`
 
 ## Scope and safety boundary
 
-This audit covers GitHub Actions workflow definitions only. No application source, UI, assets, D1 schema/data, Cloudflare configuration, or production resources are changed. No workflow was executed as part of this audit.
+This change set isolates GitHub Actions production operations from pull-request and automatic main-push execution. It changes workflow triggers and job-level Environment gates; it does not modify application runtime, D1 schema/data, Cloudflare resources, or production deployments.
 
-## Findings
+No production workflow was executed. No PR has been opened from this branch. No merge or production deployment has occurred.
 
-The workflow directory contains 41 YAML workflow files. Multiple workflows combine local checks with remote production operations. In particular:
+## Remediation applied
 
-- `billing-query-production-verification.yml` is triggered by `pull_request` to `main` and includes Worker deployment plus remote D1 reads/writes.
-- `c11-partner-intelligence-verification.yml` and `c9-marketplace-publication-verification.yml` include `pull_request` triggers and production migration/deploy/smoke steps.
-- `cart-item-add-verification.yml`, `cart-update-verification.yml`, `catalog-product-update-production-verification.yml`, `catalog-service-update-production-verification.yml`, `checkout-execute-verification.yml`, `fulfillment-execute-verification.yml`, `order-create-verification.yml`, `order-update-verification.yml`, `partner-product-update-production-verification.yml`, `partner-service-update-verification.yml`, `partner-update-production-verification.yml`, and payment verification workflows also combine PR triggers with remote D1 migrations and/or Worker deployment.
-- `quality-gates.yml` contains a PR-number-specific job that applies a remote D1 migration, deploys a Worker, and runs a production smoke test. Therefore, the otherwise local quality workflow is not fully local-only.
-- `c12-order-lifecycle-verification.yml` is triggered on pushes to `main` and performs remote D1 migration, deployment, and data mutation.
-- `production-deploy.yml` and `cover-alias-deploy.yml` deploy automatically on pushes to `main`.
-- `c1` through `c8`, `e2`, `ha1`, and several production-smoke workflows contain Cloudflare operations or production smoke tests. Some are currently restricted to branch pushes or manual dispatch, but do not yet consistently require a protected GitHub Environment.
+- All existing production workflows that perform remote D1 operations, Worker deploys, production smoke tests, or production data mutations now use `workflow_dispatch` rather than pull-request or automatic main-push triggers.
+- Remote-operation jobs are attached to the GitHub Environment named `production`.
+- The four payment verification workflows, cart item/update, and partner-service verification were explicitly corrected after review so their jobs remain runnable only from manual dispatch.
+- `quality-gates.yml` retains push/PR execution for local install, typecheck, unit tests, and builds. Its C11 remote migration/deploy/smoke job is isolated behind manual dispatch and the `production` Environment.
+- `production-deploy.yml` and `cover-alias-deploy.yml` are manual-only and use the `production` Environment.
+- `d1-migrations.yml` is manual-only and uses the `production` Environment.
+- A read-only, manual `claude-assistant.yml` workflow is included; it grants read permissions and restricts Claude to Read/Glob/Grep.
+- The Market Center integration branch has a separate local-only workflow for build, unit checks, and browser verification. It does not deploy or access remote D1.
 
-## Required remediation design
+## Market Center deployment verification
 
-1. Keep `quality-gates.yml` as the PR validation path: install, typecheck, unit tests, and builds only. Remove its PR-number-specific remote production job without deleting the local test coverage.
-2. For workflows with remote D1, Cloudflare deploy, production smoke, or production data mutation, remove PR and automatic main-push execution paths. Retain a deliberate `workflow_dispatch` path.
-3. Attach the protected `production` Environment to every job that can access production secrets or perform remote production operations. Configure required reviewers in GitHub Environment settings; YAML alone cannot create the reviewer policy.
-4. Preserve existing test scripts and assertions. Where production verification currently includes local checks, keep equivalent local checks in PR quality gates.
-5. Inspect all changed workflow diffs and validate YAML plus trigger/job conditions before opening any PR. Do not run production workflows during validation.
+The production deployment workflow now builds the web workspace first, producing the same-origin Three.js bundle, then verifies:
+- the dedicated `/market-center/` route and required page markup;
+- the generated 3D runtime bundle is present and non-empty;
+- all eleven original GLB files return valid glTF binary headers and version 2;
+- the flagship panorama returns a valid WebP payload;
+- existing homepage, Discovery, and health checks.
 
-## Current status
+These checks run only when a human manually dispatches the production deployment workflow after the code has been merged and the protected Environment allows it.
 
-Audit only. No workflow files have been modified yet. No PR has been opened. No merge or deployment has occurred.
+## Remaining account-level controls
+
+YAML cannot configure GitHub Environment protection. A repository owner must confirm that the `production` Environment has required reviewers enabled and that the intended reviewer(s) are selected. Branch protection / rulesets for `main` must also be verified in repository settings. These settings have not been independently verified from this branch.
+
+## Validation status
+
+- Workflow files were reviewed for automatic remote-operation triggers.
+- All remote-operation workflows identified in the audit are now manual-dispatch only and have a job-level `environment: production` gate.
+- Local Market Center build and test workflow is configured separately; browser proof is pending its next GitHub Actions run.
+- No production workflow was run.
+- No PR, merge, or deployment has occurred.
