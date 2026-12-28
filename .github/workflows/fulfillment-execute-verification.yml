@@ -1,17 +1,14 @@
 name: Fulfillment Execute Production Verification
 
 on:
-  push:
-    branches: [commercial-fulfillment-execute-alignment]
-  pull_request:
-    branches: [main]
-
+  workflow_dispatch:
 permissions:
   contents: read
 
 jobs:
   verify:
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - uses: actions/checkout@v4
         with:

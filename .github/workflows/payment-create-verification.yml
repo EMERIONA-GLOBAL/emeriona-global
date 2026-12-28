@@ -1,10 +1,7 @@
 name: Payment Create Production Verification
 
 on:
-  push:
-    branches: [commercial-payment-create-alignment]
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -12,6 +9,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - uses: actions/checkout@v4
         with:

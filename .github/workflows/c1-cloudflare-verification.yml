@@ -1,9 +1,6 @@
 name: EMERIONA GLOBAL C1 Cloudflare Verification
 
 on:
-  push:
-    branches:
-      - 'architecture/c1-commerce-core'
   workflow_dispatch:
 
 permissions:
@@ -13,6 +10,7 @@ jobs:
   verify-c1-cloudflare:
     name: Verify C1 runtime and D1
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - name: Checkout
         uses: actions/checkout@v4

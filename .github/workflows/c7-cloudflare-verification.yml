@@ -1,14 +1,12 @@
 name: EMERIONA GLOBAL C7 Cloudflare Verification
 on:
-  push:
-    branches:
-      - architecture/c7-pricing-promotions
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify-c7:
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

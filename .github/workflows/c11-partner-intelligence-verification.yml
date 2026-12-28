@@ -1,11 +1,5 @@
 name: EMERIONA GLOBAL C11 Partner Intelligence Verification
 on:
-  push:
-    branches:
-      - architecture/c11-partner-intelligence
-  pull_request:
-    branches:
-      - main
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,6 +9,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

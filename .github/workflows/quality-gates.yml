@@ -5,6 +5,13 @@ on:
     branches: [main, 'architecture/**']
   pull_request:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_production_verification:
+        description: "Run the separately gated C11 production verification"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -32,7 +39,8 @@ jobs:
 
   c11-production-verification:
     runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request' && github.event.pull_request.number == 24
+    if: github.event_name == 'workflow_dispatch' && inputs.run_production_verification
+    environment: production
     steps:
       - name: Checkout
         uses: actions/checkout@v4

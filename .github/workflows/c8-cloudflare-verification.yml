@@ -1,14 +1,12 @@
 name: EMERIONA GLOBAL C8 Cloudflare Verification
 on:
-  push:
-    branches:
-      - architecture/c8-partner-commerce
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify-c8:
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

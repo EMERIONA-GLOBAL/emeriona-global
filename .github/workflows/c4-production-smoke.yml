@@ -1,14 +1,12 @@
 name: EMERIONA GLOBAL C4 Production Smoke
 on:
-  push:
-    branches:
-      - architecture/c4-billing-settlement-clean
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   smoke:
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

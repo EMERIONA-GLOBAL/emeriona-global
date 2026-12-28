@@ -1,9 +1,5 @@
 name: EMERIONA GLOBAL C10 Partner Offers Verification
 on:
-  push:
-    branches:
-      - architecture/c10-partner-offers
-      - architecture/c10-hardening
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,6 +9,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

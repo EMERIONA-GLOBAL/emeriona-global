@@ -10,6 +10,7 @@ jobs:
   migrate-d1:
     name: Apply D1 migrations remotely
     runs-on: ubuntu-latest
+    environment: production
 
     steps:
       - name: Checkout repository
