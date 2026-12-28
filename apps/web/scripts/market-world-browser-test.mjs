@@ -45,6 +45,7 @@ try {
     { timeout: 30000 },
   );
 
+  const sceneProofs = [];
   for (let index = 0; index < 10; index += 1) {
     const world = page.locator(".mc-world-art").nth(index);
     await world.scrollIntoViewIfNeeded();
@@ -53,6 +54,26 @@ try {
       await world.elementHandle(),
       { timeout: 30000 },
     );
+    const sceneProof = await world.evaluate((element) => {
+      const canvas = element.querySelector("canvas.mc-3d-canvas");
+      const gl = canvas && (canvas.getContext("webgl2") || canvas.getContext("webgl"));
+      let renderedPixels = 0;
+      if (gl) {
+        const pixels = new Uint8Array(canvas.width * canvas.height * 4);
+        gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+        for (let index = 3; index < pixels.length; index += 4) {
+          if (pixels[index] > 8) renderedPixels += 1;
+        }
+      }
+      return {
+        world: element.closest(".mc-world-card")?.id,
+        status: element.dataset.mc3dStatus,
+        model: element.dataset.mc3dLoaded,
+        canvas: Boolean(canvas),
+        renderedPixels,
+      };
+    });
+    sceneProofs.push(sceneProof);
   }
 
   for (const selector of [".mc-flagship-promos", ".mc-trust-strip", "footer"]) {
@@ -73,27 +94,7 @@ try {
     { timeout: 30000 },
   );
 
-  const scenes = await page.locator(".mc-world-art").evaluateAll((elements) =>
-    elements.map((element) => {
-      const canvas = element.querySelector("canvas.mc-3d-canvas");
-      const gl = canvas && (canvas.getContext("webgl2") || canvas.getContext("webgl"));
-      let renderedPixels = 0;
-      if (gl) {
-        const pixels = new Uint8Array(canvas.width * canvas.height * 4);
-        gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
-        for (let index = 3; index < pixels.length; index += 4) {
-          if (pixels[index] > 8) renderedPixels += 1;
-        }
-      }
-      return {
-        world: element.closest(".mc-world-card")?.id,
-        status: element.dataset.mc3dStatus,
-        model: element.dataset.mc3dLoaded,
-        canvas: Boolean(canvas),
-        renderedPixels,
-      };
-    }),
-  );
+  const scenes = sceneProofs;
 
   const hero = await heroLocator.evaluate((element) => ({
     status: element.dataset.mc3dStatus,
@@ -109,7 +110,7 @@ try {
     throw new Error("Flagship 3D panorama failed: " + JSON.stringify(hero));
   }
 
-  const canvas = page.locator(".mc-world-art canvas").first();
+  const canvas = heroLocator.locator("canvas.mc-3d-canvas");
   const box = await canvas.boundingBox();
   if (!box) throw new Error("3D canvas has no visible bounding box");
 
