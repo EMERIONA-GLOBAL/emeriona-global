@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - integration/market-center-mainline
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -30,3 +33,25 @@ jobs:
         run: npm test
       - name: Market Center web build and tests
         run: npm run build --workspace=@emeriona-global/web
+
+      - name: Install browser verification tooling
+        run: npm install --no-save --no-audit --no-fund playwright http-server
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start local Market Center preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx http-server apps/web -p 4173 -c-1 > /tmp/market-center-preview.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/market-center/ >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/market-center-preview.log
+          exit 1
+      - name: Verify GLB worlds, WebGL pixels, images and touch interaction
+        env:
+          MARKET_PREVIEW_URL: http://127.0.0.1:4173/market-center/
+        run: node apps/web/scripts/market-world-browser-test.mjs
