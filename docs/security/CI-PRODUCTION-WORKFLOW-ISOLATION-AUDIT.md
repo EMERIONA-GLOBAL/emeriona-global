@@ -7,7 +7,7 @@ Working branch: `safety/ci-production-isolation`
 
 This change set isolates GitHub Actions production operations from pull-request and automatic main-push execution. It changes workflow triggers and job-level Environment gates; it does not modify application runtime, D1 schema/data, Cloudflare resources, or production deployments.
 
-No production workflow was executed. No PR has been opened from this branch. No merge or production deployment has occurred.
+No production workflow was executed. Draft PR #152 is open for review. No merge or production deployment has occurred.
 
 ## Remediation applied
 
@@ -41,4 +41,4 @@ YAML cannot configure GitHub Environment protection. A repository owner must con
 - All remote-operation workflows identified in the audit are now manual-dispatch only and have a job-level `environment: production` gate.
 - Local Market Center build and test workflow is configured separately; browser proof is pending its next GitHub Actions run.
 - No production workflow was run.
-- No PR, merge, or deployment has occurred.
+- Draft PR #152 is open; no merge or deployment has occurred.
