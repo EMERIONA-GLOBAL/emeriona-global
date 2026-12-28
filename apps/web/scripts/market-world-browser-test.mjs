@@ -194,6 +194,8 @@ try {
   };
 
   writeFileSync("market-world-browser-proof.json", JSON.stringify(proof, null, 2));
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.waitForTimeout(250);
   await page.screenshot({ path: "market-world-browser-proof.png", fullPage: true });
   console.log(JSON.stringify(proof, null, 2));
 } finally {
