@@ -238,6 +238,19 @@ async function startMarketWorld3D() {
       }
       try {
         renderer.render(scene, camera);
+        // Test-only pixel proof runs synchronously before the browser presents
+        // and clears the default framebuffer. It is disabled in production.
+        if (window.__MC3D_PROOF__) {
+          const gl = renderer.getContext();
+          const width = canvas.width, height = canvas.height;
+          const pixels = new Uint8Array(width * height * 4);
+          gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+          let renderedPixels = 0;
+          for (let index = 3; index < pixels.length; index += 4) {
+            if (pixels[index] > 8) renderedPixels += 1;
+          }
+          host.dataset.mc3dRenderedPixels = String(renderedPixels);
+        }
       } catch (error) {
         host.dataset.mc3dStatus = "render-error";
         console.error("Market 3D render failed for", kind, error);
