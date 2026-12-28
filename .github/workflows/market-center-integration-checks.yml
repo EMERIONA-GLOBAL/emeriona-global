@@ -75,4 +75,5 @@ jobs:
           path: |
             market-world-browser-proof.json
             market-world-browser-proof.png
+            .lighthouseci/
           if-no-files-found: ignore
