@@ -12,6 +12,7 @@ const browser = await chromium.launch({
 const errors = [];
 const failedRequests = [];
 const consoleErrors = [];
+const badResponses = [];
 const marketImageResponses = new Map();
 const page = await browser.newPage({
   ...devices["Pixel 5"],
@@ -24,6 +25,9 @@ const page = await browser.newPage({
 page.on("pageerror", (error) => errors.push(error.message));
 page.on("response", (response) => {
   const responseUrl = new URL(response.url());
+  if (response.status() >= 400) {
+    badResponses.push({ url: response.url(), status: response.status() });
+  }
   if (responseUrl.pathname.includes("/assets/market-library/images/")) {
     marketImageResponses.set(responseUrl.pathname.split("/").pop(), response.status());
   }
@@ -163,8 +167,8 @@ try {
     throw new Error("3D runtime must be same-origin bundled; external CDN requests detected: " + JSON.stringify(externalThreeRequests));
   }
 
-  if (errors.length || failedRequests.length || consoleErrors.length) {
-    throw new Error(JSON.stringify({ errors, failedRequests, consoleErrors }));
+  if (errors.length || failedRequests.length || consoleErrors.length || badResponses.length) {
+    throw new Error(JSON.stringify({ errors, failedRequests, consoleErrors, badResponses }));
   }
 
   const proof = {
