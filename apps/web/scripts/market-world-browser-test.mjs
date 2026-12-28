@@ -41,6 +41,12 @@ page.on("requestfailed", (request) => {
 
 try {
   await page.addInitScript(() => { window.__MC3D_PROOF__ = true; });
+  // Static preview has no Worker API. Return an empty catalog only; never invent listings.
+  await page.route("**/api/v1/market/catalog?*", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ data: { items: [] } }),
+  }));
   const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
   if (!response?.ok()) throw new Error("Market Center HTTP " + response?.status());
 
