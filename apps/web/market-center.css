@@ -354,3 +354,9 @@ footer .mc-brand-footer-art{display:block;flex:0 0 100%;width:min(100%,560px);ma
 .market-center-world .mc-promo-card>.mc-promo-image{opacity:1!important;filter:none!important}
 .market-center-world .mc-trust-strip>div{background-image:none!important}
 .market-center-world footer{background-image:none!important}
+
+/* World WebP previews remain visible as distinct thumbnails beside each world title. */
+.market-center-world .mc-world-heading{display:flex;align-items:center;gap:12px;margin:10px 0 8px}
+.market-center-world .mc-world-heading h4{margin:0!important}
+.market-center-world .mc-world-model-thumbnail{display:block;flex:0 0 76px;width:76px;height:58px;min-height:0;object-fit:contain;object-position:center;border:1px solid rgba(12,45,68,.14);border-radius:9px;background:#f4f7f8;opacity:1!important;filter:none!important}
+@media(max-width:560px){.market-center-world .mc-world-model-thumbnail{flex-basis:68px;width:68px;height:52px}}
