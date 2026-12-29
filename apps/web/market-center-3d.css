@@ -401,3 +401,11 @@ footer{background-image:linear-gradient(rgba(4,16,39,.72),rgba(4,16,39,.84)),url
 .mc-world-card .mc-3d-canvas{background:transparent!important;opacity:1}
 .mc-flagship-panorama.mc-3d-host>img{opacity:1!important;filter:none!important}
 .mc-flagship-panorama.mc-3d-host .mc-3d-canvas{background:transparent!important;opacity:1}
+
+/* Final layer order: keep the hero and all source artwork free of legacy masks. */
+.market-center-world .mc-flagship-hero::before{content:none!important;display:none!important}
+.market-center-world .mc-flagship-panorama::after{content:none!important;display:none!important}
+.market-center-world .mc-flagship-panorama>img{opacity:1!important;filter:none!important}
+.market-center-world .mc-world-art::before,.market-center-world .mc-world-art::after{content:none!important;display:none!important}
+.market-center-world .mc-world-art .mc-world-section-art{opacity:1!important;filter:none!important}
+.market-center-world .mc-world-card .mc-3d-canvas{background:transparent!important;opacity:1!important}
