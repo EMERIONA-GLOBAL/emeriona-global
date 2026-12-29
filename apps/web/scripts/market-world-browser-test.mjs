@@ -109,6 +109,55 @@ try {
     throw new Error("Flagship 3D panorama failed: " + JSON.stringify(hero));
   }
 
+  const visualAssets = await page.locator(".mc-world-card").evaluateAll((cards) =>
+    cards.map((card) => {
+      const art = card.querySelector(".mc-world-art");
+      const sectionImage = art?.querySelector(".mc-world-section-art");
+      const thumbnail = card.querySelector(".mc-world-model-thumbnail");
+      const sectionStyle = sectionImage ? getComputedStyle(sectionImage) : null;
+      const thumbStyle = thumbnail ? getComputedStyle(thumbnail) : null;
+      return {
+        world: card.id,
+        sectionImageLoaded: Boolean(sectionImage?.complete && sectionImage.naturalWidth > 0),
+        sectionImageOpacity: sectionStyle ? Number(sectionStyle.opacity) : 0,
+        thumbnailLoaded: Boolean(thumbnail?.complete && thumbnail.naturalWidth > 0),
+        thumbnailOpacity: thumbStyle ? Number(thumbStyle.opacity) : 0,
+        before: art ? getComputedStyle(art, "::before").content : "missing",
+        after: art ? getComputedStyle(art, "::after").content : "missing",
+      };
+    }),
+  );
+  const heroVisual = await heroLocator.evaluate((element) => {
+    const image = element.querySelector("img");
+    const style = image ? getComputedStyle(image) : null;
+    return {
+      imageLoaded: Boolean(image?.complete && image.naturalWidth > 0),
+      imageOpacity: style ? Number(style.opacity) : 0,
+      imageFilter: style?.filter || "missing",
+      before: getComputedStyle(element.closest(".mc-flagship-hero"), "::before").content,
+      after: getComputedStyle(element, "::after").content,
+    };
+  });
+  const promoVisuals = await page.locator(".mc-promo-card>.mc-promo-image").evaluateAll((images) =>
+    images.map((image) => ({loaded: image.complete && image.naturalWidth > 0, opacity: Number(getComputedStyle(image).opacity)})),
+  );
+  const trustVisuals = await page.locator(".mc-trust-strip .mc-trust-image").evaluateAll((images) =>
+    images.map((image) => ({loaded: image.complete && image.naturalWidth > 0, opacity: Number(getComputedStyle(image).opacity)})),
+  );
+  const badVisualAssets = visualAssets.filter((item) =>
+    !item.sectionImageLoaded || item.sectionImageOpacity < 0.95 ||
+    !item.thumbnailLoaded || item.thumbnailOpacity < 0.95 ||
+    item.before !== "none" || item.after !== "none"
+  );
+  if (badVisualAssets.length || !heroVisual.imageLoaded || heroVisual.imageOpacity < 0.95 ||
+      heroVisual.imageFilter !== "none" || heroVisual.before !== "none" || heroVisual.after !== "none" ||
+      promoVisuals.some(item => !item.loaded || item.opacity < 0.95) ||
+      trustVisuals.some(item => !item.loaded || item.opacity < 0.95)) {
+    throw new Error("Market Center artwork visibility/overlay check failed: " + JSON.stringify({
+      badVisualAssets, heroVisual, promoVisuals, trustVisuals
+    }));
+  }
+
   const canvas = page.locator(".mc-world-art canvas").first();
   const box = await canvas.boundingBox();
   if (!box) throw new Error("3D canvas has no visible bounding box");
@@ -173,6 +222,10 @@ try {
     preview: url,
     hero,
     scenes,
+    visualAssets,
+    heroVisual,
+    promoVisuals,
+    trustVisuals,
     touchMoves,
     marketImages: Object.fromEntries(marketImageResponses),
     expectedImageCount: expectedImages.length,
