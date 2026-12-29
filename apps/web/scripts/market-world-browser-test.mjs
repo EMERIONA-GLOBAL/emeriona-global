@@ -109,6 +109,15 @@ try {
     throw new Error("Flagship 3D panorama failed: " + JSON.stringify(hero));
   }
 
+  await page.waitForFunction(() => {
+    const selectors = [
+      ".mc-world-section-art", ".mc-world-model-thumbnail", ".mc-promo-image",
+      ".mc-trust-image", ".mc-flagship-panorama img", "footer img"
+    ];
+    const images = selectors.flatMap(selector => [...document.querySelectorAll(selector)]);
+    return images.length > 0 && images.every(image => image.complete && image.naturalWidth > 0);
+  }, null, { timeout: 30000 });
+
   const visualAssets = await page.locator(".mc-world-card").evaluateAll((cards) =>
     cards.map((card) => {
       const art = card.querySelector(".mc-world-art");
