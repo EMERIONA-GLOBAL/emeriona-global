@@ -189,6 +189,11 @@ try {
   }
   await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
 
+  const autoRotateModes = await page.locator(".mc-3d-canvas").evaluateAll((items) => items.map((item) => item.dataset.mc3dAutoRotate || "missing"));
+  if (autoRotateModes.some((mode) => mode !== "disabled")) {
+    throw new Error("3D sculptures must remain stationary until direct user drag; auto-rotation detected: " + JSON.stringify(autoRotateModes));
+  }
+
   const touchMoves = await canvas.evaluate((element) => Number(element.dataset.mc3dTouchMoves || 0));
   if (touchMoves < 1) throw new Error("Android touch drag did not reach the 3D canvas");
 
