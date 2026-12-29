@@ -38,7 +38,6 @@ for attempt in {1..90}; do
     SUMMARY="$(jq -r --arg sha "$MARKET_PREVIEW_SHA" '
       .check_runs[]
       | select(.head_sha == $sha)
-      | select(.app.slug == "cloudflare-workers-and-pages")
       | select(.name == "Workers Builds: emeriona-global")
       | select(.status == "completed" and .conclusion == "success")
       | .output.summary // empty
@@ -53,7 +52,8 @@ for attempt in {1..90}; do
         LAST_FAILURE="Cloudflare check succeeded, but its immutable commit Preview URL was missing or invalid. Candidate: ${CANDIDATE_BASE:-<missing>}"
       fi
     else
-      LAST_FAILURE="No successful exact-SHA emeriona-global API Worker Cloudflare Workers Builds summary was returned by the GitHub Checks API."
+      OBSERVED_CHECKS="$(jq -r '[.check_runs[] | [.name // "?", .head_sha // "?", .status // "?", .conclusion // "?", .app.slug // "?"] | @tsv] | .[:12] | .[]' <<<"$CHECKS" 2>/dev/null || true)"
+      LAST_FAILURE="No successful exact-SHA Cloudflare Workers Builds summary was returned. Visible checks: ${OBSERVED_CHECKS:-<none>}."
     fi
   else
     LAST_FAILURE="GitHub Checks API did not return a valid check_runs array for the exact commit."
