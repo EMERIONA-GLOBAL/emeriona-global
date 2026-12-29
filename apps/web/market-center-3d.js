@@ -171,7 +171,8 @@ async function startMarketWorld3D() {
     scene.add(model);
     canvas.dataset.mc3dScene = kind;
     canvas.dataset.mc3dRenderer = "three-webgl";
-    let dragging=false, lastX=0,lastY=0, velocityX=.002,velocityY=.001;
+    let dragging=false, lastX=0,lastY=0, velocityX=0,velocityY=0;
+    canvas.dataset.mc3dAutoRotate = "disabled";
     canvas.addEventListener("pointerdown",e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);canvas.dataset.mc3dDragging="true";});
     canvas.addEventListener("pointermove",e=>{if(!dragging)return;canvas.dataset.mc3dTouchMoves=String(Number(canvas.dataset.mc3dTouchMoves||0)+1);velocityY+=(e.clientX-lastX)*.0009;velocityX+=(e.clientY-lastY)*.0009;lastX=e.clientX;lastY=e.clientY;});
     const stop=()=>{dragging=false;delete canvas.dataset.mc3dDragging;};
@@ -182,7 +183,7 @@ async function startMarketWorld3D() {
     const resize=new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);});
     resize.observe(host);
     const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function animate(){if(!host.isConnected){cancelAnimationFrame(frame);resize.disconnect();visibility.disconnect();renderer.dispose();return;}if(visible){if(!reduced&&!dragging){model.rotation.y+=.0025+velocityY;model.rotation.x=Math.max(-.35,Math.min(.35,model.rotation.x+velocityX*.15));velocityX*=.97;velocityY*=.97;}try{renderer.render(scene,camera);}catch(error){host.dataset.mc3dStatus="render-error";console.error("Market 3D render failed for",kind,error);cancelAnimationFrame(frame);return;}}frame=requestAnimationFrame(animate);}
+    function animate(){if(!host.isConnected){cancelAnimationFrame(frame);resize.disconnect();visibility.disconnect();renderer.dispose();return;}if(visible){if(!reduced&&!dragging&&(Math.abs(velocityX)>.00005||Math.abs(velocityY)>.00005)){model.rotation.y+=velocityY;model.rotation.x=Math.max(-.35,Math.min(.35,model.rotation.x+velocityX));velocityX*=.94;velocityY*=.94;if(Math.abs(velocityX)<.00005)velocityX=0;if(Math.abs(velocityY)<.00005)velocityY=0;}try{renderer.render(scene,camera);}catch(error){host.dataset.mc3dStatus="render-error";console.error("Market 3D render failed for",kind,error);cancelAnimationFrame(frame);return;}}frame=requestAnimationFrame(animate);}
     animate();
   }
 }
