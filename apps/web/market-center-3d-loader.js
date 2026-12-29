@@ -16,7 +16,7 @@ function showLoadFailure(error) {
 function loadMarketCenter3D() {
   if (started) return;
   started = true;
-  import("./market-center-3d.bundle.js").catch(showLoadFailure);
+  import("./assets/market-center-3d.bundle.js").catch(showLoadFailure);
 }
 
 function observeFlagship() {
