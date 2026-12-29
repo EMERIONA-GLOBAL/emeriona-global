@@ -527,3 +527,54 @@ footer{background-image:linear-gradient(rgba(4,16,39,.72),rgba(4,16,39,.84)),url
   .market-center-world .mc-flagship-copy h2{font-size:clamp(29px,7.8vw,34px)}
   .market-center-world .mc-flagship-copy h2>em{font-size:17px}
 }
+
+/* Flagship hero layout repair: explicit grid placement and clearance for fixed navigation. */
+.market-center-world .mc-flagship-hero{
+  padding-top:clamp(112px,12vh,148px);
+}
+.market-center-world .mc-flagship-inner{
+  display:grid;
+  grid-template-areas:
+    "copy panorama"
+    "search search";
+  grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
+  grid-template-rows:minmax(340px,1fr) auto;
+  align-items:center;
+}
+.market-center-world .mc-flagship-copy{
+  grid-area:copy;
+  min-width:0;
+}
+.market-center-world .mc-flagship-panorama{
+  grid-area:panorama;
+  width:100%;
+  min-width:0;
+  height:clamp(340px,38vw,500px);
+  min-height:340px;
+  max-height:500px;
+}
+.market-center-world .mc-flagship-search{
+  grid-area:search;
+  justify-self:center;
+  margin-top:0;
+}
+@media(max-width:980px){
+  .market-center-world .mc-flagship-hero{padding-top:clamp(118px,14vh,150px)}
+}
+@media(max-width:760px){
+  .market-center-world .mc-flagship-hero{padding-top:148px}
+  .market-center-world .mc-flagship-inner{
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+  }
+  .market-center-world .mc-flagship-copy,
+  .market-center-world .mc-flagship-panorama,
+  .market-center-world .mc-flagship-search{width:100%}
+  .market-center-world .mc-flagship-panorama{
+    height:clamp(230px,62vw,340px);
+    min-height:230px;
+    max-height:340px;
+  }
+}
+
