@@ -348,16 +348,12 @@
 }
 
 
-/* Approved Market Center source artwork: explicit one-to-one placement. */
 .mc-flagship-hero{isolation:isolate}
-.mc-hero-banner-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:.13;mix-blend-mode:screen;pointer-events:none;z-index:0}
-.mc-world-art .mc-world-section-art{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;opacity:.46;pointer-events:none}
-.mc-world-art .mc-world-model-poster{position:absolute;right:4%;top:6%;z-index:1;width:76%;height:88%;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.38));pointer-events:none}
-.mc-world-art.mc-3d-host .mc-world-section-art{opacity:.30}
-.mc-world-art.mc-3d-host .mc-world-model-poster{opacity:.34}
+.mc-hero-banner-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.12;pointer-events:none;z-index:0}
+.mc-world-art .mc-world-section-art,.mc-world-art .mc-world-model-poster{position:absolute;pointer-events:none}
+.mc-world-art .mc-world-section-art{inset:0;z-index:0;width:100%;height:100%;object-fit:cover;opacity:.30}
+.mc-world-art .mc-world-model-poster{inset:6% 4%;z-index:1;width:92%;height:88%;object-fit:contain;opacity:.34}
 .mc-promo-card>.mc-promo-image{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;opacity:.32;pointer-events:none}
-.mc-promo-card>div{z-index:2}
-.mc-promo-card:after{z-index:1}
-.mc-trust-strip .mc-trust-image{display:block;width:34px;height:34px;object-fit:contain;flex:0 0 34px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
+.mc-promo-card>div{z-index:2}.mc-promo-card:after{z-index:1}
+.mc-trust-strip .mc-trust-image{width:34px;height:34px;object-fit:contain;flex:0 0 34px}
 footer .mc-brand-footer-art{display:block;flex:0 0 100%;width:min(100%,560px);max-height:92px;object-fit:contain;margin:0 auto 12px}
-@media(max-width:760px){.mc-hero-banner-art{opacity:.09}.mc-world-art .mc-world-model-poster{width:82%;height:90%}.mc-trust-strip .mc-trust-image{width:28px;height:28px;flex-basis:28px}}
