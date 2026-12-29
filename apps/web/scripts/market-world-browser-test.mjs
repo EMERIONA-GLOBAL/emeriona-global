@@ -73,6 +73,70 @@ try {
     { timeout: 30000 },
   );
 
+
+  const heroLayout = await page.locator(".mc-flagship-inner").evaluate((inner) => {
+    const rect = (selector) => {
+      const element = inner.querySelector(selector);
+      if (!element) return null;
+      const box = element.getBoundingClientRect();
+      return {left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height};
+    };
+    const copy = rect(".mc-flagship-copy");
+    const panorama = rect(".mc-flagship-panorama");
+    const search = rect(".mc-flagship-search");
+    const hero = inner.closest(".mc-flagship-hero").getBoundingClientRect();
+    return {
+      viewport: {width: inner.ownerDocument.documentElement.clientWidth, height: inner.ownerDocument.documentElement.clientHeight},
+      hero: {left: hero.left, right: hero.right, top: hero.top, bottom: hero.bottom},
+      display: getComputedStyle(inner).display,
+      copy, panorama, search,
+      horizontalOverflow: inner.scrollWidth > inner.clientWidth + 2,
+    };
+  });
+  if (!heroLayout.copy || !heroLayout.panorama || !heroLayout.search ||
+      heroLayout.horizontalOverflow ||
+      heroLayout.copy.left < -1 || heroLayout.copy.right > heroLayout.viewport.width + 1 ||
+      heroLayout.panorama.left < -1 || heroLayout.panorama.right > heroLayout.viewport.width + 1 ||
+      heroLayout.search.left < -1 || heroLayout.search.right > heroLayout.viewport.width + 1 ||
+      heroLayout.copy.bottom > heroLayout.panorama.top + 2 ||
+      heroLayout.panorama.bottom > heroLayout.search.top + 2) {
+    throw new Error("Flagship hero elements overlap or overflow on mobile: " + JSON.stringify(heroLayout));
+  }
+
+  const desktopPage = await browser.newPage({viewport: {width: 1440, height: 1000}, deviceScaleFactor: 1});
+  const desktopErrors = [];
+  desktopPage.on("pageerror", error => desktopErrors.push(error.message));
+  const desktopResponse = await desktopPage.goto(url, {waitUntil: "domcontentloaded", timeout: 60000});
+  if (!desktopResponse?.ok()) throw new Error("Desktop Market Center HTTP " + desktopResponse?.status());
+  await desktopPage.locator(".mc-flagship-panorama").waitFor({state: "visible", timeout: 30000});
+  await desktopPage.waitForTimeout(500);
+  const desktopLayout = await desktopPage.locator(".mc-flagship-inner").evaluate((inner) => {
+    const rect = selector => {
+      const element = inner.querySelector(selector);
+      if (!element) return null;
+      const box = element.getBoundingClientRect();
+      return {left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, height: box.height};
+    };
+    const copy = rect(".mc-flagship-copy");
+    const panorama = rect(".mc-flagship-panorama");
+    const search = rect(".mc-flagship-search");
+    return {
+      viewport: {width: inner.ownerDocument.documentElement.clientWidth, height: inner.ownerDocument.documentElement.clientHeight},
+      display: getComputedStyle(inner).display,
+      copy, panorama, search,
+      horizontalOverflow: inner.scrollWidth > inner.clientWidth + 2,
+    };
+  });
+  if (!desktopLayout.copy || !desktopLayout.panorama || !desktopLayout.search ||
+      desktopLayout.horizontalOverflow ||
+      desktopLayout.copy.left < -1 || desktopLayout.panorama.right > desktopLayout.viewport.width + 1 ||
+      desktopLayout.copy.right > desktopLayout.panorama.left + 2 ||
+      Math.min(desktopLayout.copy.bottom, desktopLayout.panorama.bottom) > desktopLayout.search.top + 2 ||
+      desktopErrors.length) {
+    throw new Error("Flagship hero elements overlap or overflow on desktop: " + JSON.stringify({desktopLayout, desktopErrors}));
+  }
+  await desktopPage.close();
+
   const scenes = await page.locator(".mc-world-art").evaluateAll((elements) =>
     elements.map((element) => {
       const canvas = element.querySelector("canvas.mc-3d-canvas");
@@ -235,6 +299,8 @@ try {
     threeRuntime: "same-origin bundled Three.js + GLTFLoader",
     preview: url,
     hero,
+    heroLayout,
+    desktopLayout,
     scenes,
     visualAssets,
     heroVisual,
