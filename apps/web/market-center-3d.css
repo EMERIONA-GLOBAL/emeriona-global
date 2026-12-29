@@ -5,10 +5,10 @@
 .mc-3d-canvas:active{cursor:grabbing}
 .mc-world-art.mc-3d-host:after,.mc-flagship-panorama.mc-3d-host:after{pointer-events:none}
 .mc-world-art.mc-3d-host>img{position:relative;z-index:0}
-.mc-world-art.mc-3d-host:after{z-index:3;opacity:.55}
-.mc-flagship-panorama.mc-3d-host>img{opacity:.18;filter:saturate(.7)}
+ .mc-world-art.mc-3d-host:after{content:none!important;display:none!important}
+.mc-flagship-panorama.mc-3d-host>img{opacity:1;filter:none}
 .mc-flagship-panorama.mc-3d-host:after{z-index:3;background:linear-gradient(90deg,rgba(5,22,58,.34),transparent 35%,rgba(5,22,58,.12))}
-.mc-world-card .mc-3d-canvas{background:radial-gradient(ellipse at 50% 48%,rgba(20,105,145,.28),transparent 68%)}
+.mc-world-card .mc-3d-canvas{background:transparent}
 .mc-3d-host:focus-within .mc-3d-canvas{outline:2px solid rgba(255,210,95,.85);outline-offset:-3px}
 @media(max-width:760px){.mc-world-art.mc-3d-host,.mc-world-art.mc-3d-host>img{min-height:135px}.mc-flagship-panorama.mc-3d-host{min-height:260px}}
 @media(prefers-reduced-motion:reduce){.mc-3d-canvas{cursor:default}}
@@ -394,3 +394,10 @@ footer{background-image:linear-gradient(rgba(4,16,39,.72),rgba(4,16,39,.84)),url
     font-size:.64em;
   }
 }
+
+/* Keep the WebGL canvas transparent so the final source artwork remains clear beneath each model. */
+.mc-world-art.mc-3d-host::before,.mc-world-art.mc-3d-host::after,.mc-flagship-panorama.mc-3d-host::before,.mc-flagship-panorama.mc-3d-host::after{content:none!important;display:none!important}
+.mc-world-art.mc-3d-host{background:#071a2c!important}
+.mc-world-card .mc-3d-canvas{background:transparent!important;opacity:1}
+.mc-flagship-panorama.mc-3d-host>img{opacity:1!important;filter:none!important}
+.mc-flagship-panorama.mc-3d-host .mc-3d-canvas{background:transparent!important;opacity:1}
