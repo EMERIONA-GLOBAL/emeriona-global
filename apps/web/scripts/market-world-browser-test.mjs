@@ -13,6 +13,7 @@ const errors = [];
 const failedRequests = [];
 const consoleErrors = [];
 const marketImageResponses = new Map();
+const marketModelResponses = new Map();
 const page = await browser.newPage({
   ...devices["Pixel 5"],
   viewport: { width: 393, height: 851 },
@@ -26,6 +27,9 @@ page.on("response", (response) => {
   const responseUrl = new URL(response.url());
   if (responseUrl.pathname.includes("/assets/market-library/images/")) {
     marketImageResponses.set(responseUrl.pathname.split("/").pop(), response.status());
+  }
+  if (responseUrl.pathname.includes("/assets/market-library/models/")) {
+    marketModelResponses.set(responseUrl.pathname.split("/").pop(), response.status());
   }
 });
 page.on("console", (message) => {
@@ -139,21 +143,29 @@ try {
 
   const scenes = await page.locator(".mc-world-art").evaluateAll((elements) =>
     elements.map((element) => {
-      const canvas = element.querySelector("canvas.mc-3d-canvas");
+      const canvas = document.querySelector("#mc-3d-shared-canvas");
       const gl = canvas && (canvas.getContext("webgl2") || canvas.getContext("webgl"));
       let renderedPixels = 0;
-      if (gl) {
-        const pixels = new Uint8Array(canvas.width * canvas.height * 4);
-        gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
-        for (let index = 3; index < pixels.length; index += 4) {
-          if (pixels[index] > 8) renderedPixels += 1;
-        }
+      if (gl && canvas) {
+        const ratioX = canvas.width / window.innerWidth;
+        const ratioY = canvas.height / window.innerHeight;
+        const rect = element.getBoundingClientRect();
+        const x = Math.max(0, Math.floor(rect.left * ratioX));
+        const y = Math.max(0, Math.floor((window.innerHeight - rect.bottom) * ratioY));
+        const width = Math.max(1, Math.min(canvas.width - x, Math.ceil(rect.width * ratioX)));
+        const height = Math.max(1, Math.min(canvas.height - y, Math.ceil(rect.height * ratioY)));
+        const pixels = new Uint8Array(width * height * 4);
+        gl.readPixels(x, y, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+        for (let index = 3; index < pixels.length; index += 4) if (pixels[index] > 8) renderedPixels += 1;
       }
       return {
         world: element.closest(".mc-world-card")?.id,
         status: element.dataset.mc3dStatus,
         model: element.dataset.mc3dLoaded,
         canvas: Boolean(canvas),
+        sharedRenderer: canvas?.dataset.mc3dRenderer || null,
+        renderedFrame: Number(element.dataset.mc3dRenderedFrame || 0),
+        meshCount: Number(element.dataset.mc3dMeshes || 0),
         renderedPixels,
       };
     }),
@@ -162,11 +174,17 @@ try {
   const hero = await heroLocator.evaluate((element) => ({
     status: element.dataset.mc3dStatus,
     model: element.dataset.mc3dLoaded,
-    canvas: Boolean(element.querySelector("canvas.mc-3d-canvas")),
+    canvas: Boolean(document.querySelector("#mc-3d-shared-canvas")),
     image: Boolean(element.querySelector("img")?.complete && element.querySelector("img")?.naturalWidth > 0),
   }));
 
-  if (scenes.length !== 10 || scenes.some((scene) => scene.status !== "ready" || scene.renderedPixels < 10)) {
+  const sharedCanvases = await page.locator("#mc-3d-shared-canvas").count();
+  const sharedRenderer = await page.locator("#mc-3d-shared-canvas").getAttribute("data-mc3d-renderer");
+  const rendererContextCount = await page.locator("#mc-3d-shared-canvas").getAttribute("data-mc3d-context-count");
+  if (sharedCanvases !== 1 || sharedRenderer !== "three-webgl-shared" || rendererContextCount !== "1") {
+    throw new Error("Market Center must use exactly one shared WebGL renderer: " + JSON.stringify({sharedCanvases, sharedRenderer, rendererContextCount}));
+  }
+  if (scenes.length !== 10 || scenes.some((scene) => scene.status !== "ready" || scene.renderedPixels < 10 || scene.meshCount < 1 || scene.renderedFrame < 1)) {
     throw new Error("3D world scene failures: " + JSON.stringify({ hero, scenes }));
   }
   if (hero.status !== "ready" || !hero.canvas || !hero.image) {
@@ -231,7 +249,7 @@ try {
     }));
   }
 
-  const canvas = page.locator(".mc-world-art canvas").first();
+  const canvas = page.locator(".mc-world-art").first();
   const box = await canvas.boundingBox();
   if (!box) throw new Error("3D canvas has no visible bounding box");
 
@@ -260,6 +278,10 @@ try {
 
   const touchMoves = await canvas.evaluate((element) => Number(element.dataset.mc3dTouchMoves || 0));
   if (touchMoves < 1) throw new Error("Android touch drag did not reach the 3D canvas");
+
+  const expectedModels = ["world-hub.glb","products.glb","services.glb","platforms.glb","solutions.glb","digital.glb","experts.glb","businesses.glb","partners.glb","offers.glb","opportunities.glb"];
+  const missingModels = expectedModels.filter(name => marketModelResponses.get(name) !== 200);
+  if (missingModels.length) throw new Error("Approved GLB model assets did not return HTTP 200: " + JSON.stringify({missingModels, responses:Object.fromEntries(marketModelResponses)}));
 
   const expectedImages = [
     "hero-panorama.webp",
@@ -295,6 +317,9 @@ try {
 
   const proof = {
     result: "PASS",
+    renderer: { canvases: sharedCanvases, type: sharedRenderer, contexts: rendererContextCount },
+    marketModels: Object.fromEntries(marketModelResponses),
+    expectedModelCount: expectedModels.length,
     mode: "Pixel 5 Android touch emulation (not a physical-device test)",
     threeRuntime: "same-origin bundled Three.js + GLTFLoader",
     preview: url,

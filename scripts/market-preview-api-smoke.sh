@@ -43,17 +43,32 @@ for attempt in {1..90}; do
       | .output.summary // empty
     ' <<<"$CHECKS" | tail -n 1)"
 
-    if [[ -n "$SUMMARY" ]]; then
+    EXACT_SUCCESS="$(jq -r --arg sha "$MARKET_PREVIEW_SHA" '[.check_runs[] | select(.head_sha == $sha) | select(.name == "Workers Builds: emeriona-global") | select(.status == "completed" and .conclusion == "success")] | length' <<<"$CHECKS")"
+    if [[ "$EXACT_SUCCESS" -gt 0 ]]; then
       CANDIDATE_BASE="$(sed -n 's/^Preview URL: *//p' <<<"$SUMMARY" | tail -n 1 | tr -d '\r')"
+      if [[ "$CANDIDATE_BASE" != https://*workers.dev ]]; then
+        BRANCH_SLUG="$(tr '/' '-' <<<"$MARKET_PREVIEW_BRANCH")"
+        COMMENTS="$(curl --connect-timeout 3 --max-time 8 -fsS -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPOSITORY/issues/$MARKET_PREVIEW_PR/comments?per_page=100" 2>/dev/null || true)"
+        CANDIDATE_BASE="$(jq -r --arg slug "$BRANCH_SLUG" '
+          [.[] | select(.user.login == "cloudflare-workers-and-pages[bot]") | .body]
+          | map([match("https://[A-Za-z0-9.-]+workers\\.dev"; "g") | .string] | .[])
+          | map(select(contains($slug)))
+          | last // empty
+        ' <<<"$COMMENTS" 2>/dev/null || true)"
+        if [[ -n "$CANDIDATE_BASE" ]]; then
+          echo "Using Cloudflare branch preview alias after confirming exact-SHA successful build: $CANDIDATE_BASE"
+        fi
+      else
+        echo "Found successful exact-SHA Cloudflare commit preview: $CANDIDATE_BASE"
+      fi
       if [[ "$CANDIDATE_BASE" == https://*workers.dev ]]; then
         BASE="$CANDIDATE_BASE"
-        echo "Found successful exact-SHA Cloudflare commit preview: $BASE"
       else
-        LAST_FAILURE="Cloudflare check succeeded, but its immutable commit Preview URL was missing or invalid. Candidate: ${CANDIDATE_BASE:-<missing>}"
+        LAST_FAILURE="Exact-SHA Cloudflare build succeeded, but neither an immutable commit preview nor a matching branch preview alias was available."
       fi
     else
       OBSERVED_CHECKS="$(jq -r '[.check_runs[] | [.name // "?", .head_sha // "?", .status // "?", .conclusion // "?", .app.slug // "?"] | @tsv] | .[:12] | .[]' <<<"$CHECKS" 2>/dev/null || true)"
-      LAST_FAILURE="No successful exact-SHA Cloudflare Workers Builds summary was returned. Visible checks: ${OBSERVED_CHECKS:-<none>}."
+      LAST_FAILURE="No successful exact-SHA Cloudflare Workers Builds check was returned. Visible checks: ${OBSERVED_CHECKS:-<none>}."
     fi
   else
     LAST_FAILURE="GitHub Checks API did not return a valid check_runs array for the exact commit."

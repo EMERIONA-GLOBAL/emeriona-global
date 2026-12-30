@@ -578,3 +578,27 @@ footer{background-image:linear-gradient(rgba(4,16,39,.72),rgba(4,16,39,.84)),url
   }
 }
 
+
+
+/* Shared WebGL renderer: one transparent viewport canvas serves all eleven GLTF scenes. */
+body>canvas.mc-3d-canvas#mc-3d-shared-canvas{
+  position:fixed!important;inset:0!important;display:block!important;
+  width:100vw!important;height:100vh!important;min-width:0!important;min-height:0!important;
+  z-index:20!important;pointer-events:none!important;opacity:1!important;
+  background:transparent!important;touch-action:none!important;
+}
+.mc-3d-host{position:relative;isolation:isolate;touch-action:pan-y}
+.mc-3d-runtime-alert{
+  position:relative;z-index:40;display:flex;align-items:center;justify-content:center;
+  flex-wrap:wrap;gap:12px;margin:12px auto;padding:12px 16px;max-width:1200px;
+  border:1px solid rgba(255,190,90,.65);border-radius:12px;
+  background:rgba(20,22,30,.96);color:#ffe6b5;font:600 13px/1.5 system-ui,sans-serif;
+}
+.mc-3d-runtime-alert button{
+  border:1px solid rgba(255,220,150,.7);border-radius:8px;padding:8px 12px;
+  background:#173a56;color:#fff;font:600 12px system-ui,sans-serif;cursor:pointer;
+}
+.mc-3d-host[data-mc3d-status="model-error"],
+.mc-3d-host[data-mc3d-status="model-setup-error"],
+.mc-3d-host[data-mc3d-status="webgl-error"],
+.mc-3d-host[data-mc3d-status="context-lost"]{outline:2px solid #c75b50;outline-offset:-2px}
