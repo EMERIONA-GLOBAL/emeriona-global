@@ -1,9 +1,8 @@
 name: EMERIONA GLOBAL Production Deploy
 
+# Production deployment is intentionally manual.
+# A merge or push to main must never deploy production automatically.
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:
@@ -11,12 +10,13 @@ permissions:
 
 concurrency:
   group: emeriona-global-production
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
-    name: Deploy production Worker and static assets
+    name: Deploy Worker and static assets (manual approval by dispatch)
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -60,7 +60,7 @@ jobs:
             grep -Fq "$marker" /tmp/discovery.html || { echo "Discovery HTML verification failed: $marker"; exit 1; }
           done
 
-          curl -fsS -D /tmp/discovery-css.headers -o /tmp/discovery-page.css "$BASE_URL/discovery-page-final.css?v=${GITHUB_SHA}"
+          curl -fsS -D /tmp/discovery-css.headers -o /tmp/discovery-page.css "$BASE_URL/discovery-page-final.css?v=20261004-final-v1"
           echo "Discovery CSS response headers:"
           cat /tmp/discovery-css.headers
           grep -Eiq '^content-type: text/css(;|[[:space:]])' /tmp/discovery-css.headers || { echo "Discovery CSS verification failed: unexpected Content-Type"; exit 1; }
