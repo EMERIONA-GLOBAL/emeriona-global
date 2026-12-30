@@ -2,12 +2,13 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-export function auditHtmlLinks(root, budgets = { html: 100_000, singleAsset: 100_000, cssTotal: 250_000, jsTotal: 150_000 }) {
+export function auditHtmlLinks(root, budgets = { html: 100_000, singleAsset: 100_000, cssTotal: 250_000, jsTotal: 150_000, market3dBundle: 650_000 }) {
   const files = readdirSync(root, { recursive: true }).filter((name) => typeof name === "string" && !name.includes("node_modules"));
   const htmlFiles = files.filter((name) => name.endsWith(".html"));
   const issues = [];
   let cssBytes = 0;
   let jsBytes = 0;
+  let market3dBundleBytes = 0;
 
   for (const file of htmlFiles) {
     const fullPath = join(root, file);
@@ -35,21 +36,27 @@ export function auditHtmlLinks(root, budgets = { html: 100_000, singleAsset: 100
   for (const file of files) {
     if (!/\.(css|js)$/.test(file)) continue;
     const bytes = statSync(join(root, file)).size;
-    if (bytes > budgets.singleAsset) issues.push({ file, type: "single-asset-budget-exceeded", value: String(bytes) });
+    const isMarket3dBundle = file.replaceAll("\\", "/") === "assets/market-center-3d.bundle.js";
+    if (isMarket3dBundle) {
+      market3dBundleBytes += bytes;
+      if (bytes > budgets.market3dBundle) issues.push({ file, type: "market-3d-bundle-budget-exceeded", value: String(bytes) });
+    } else {
+      if (bytes > budgets.singleAsset) issues.push({ file, type: "single-asset-budget-exceeded", value: String(bytes) });
+      if (file.endsWith(".js")) jsBytes += bytes;
+    }
     if (file.endsWith(".css")) cssBytes += bytes;
-    if (file.endsWith(".js")) jsBytes += bytes;
   }
   if (cssBytes > budgets.cssTotal) issues.push({ file: root, type: "css-total-budget-exceeded", value: String(cssBytes) });
   if (jsBytes > budgets.jsTotal) issues.push({ file: root, type: "js-total-budget-exceeded", value: String(jsBytes) });
   if (htmlFiles.length === 0) issues.push({ file: root, type: "no-html-files" });
-  return { htmlFiles, cssBytes, jsBytes, issues };
+  return { htmlFiles, cssBytes, jsBytes, market3dBundleBytes, issues };
 }
 
 function main() {
   const root = resolve(process.argv[2] ?? process.cwd());
   const result = auditHtmlLinks(root);
   for (const file of result.htmlFiles) console.log(`SCANNED ${file}`);
-  console.log(`STATIC ASSET BUDGET: CSS=${result.cssBytes}B JS=${result.jsBytes}B`);
+  console.log(`STATIC ASSET BUDGET: CSS=${result.cssBytes}B JS=${result.jsBytes}B MARKET_3D=${result.market3dBundleBytes}B`);
   for (const issue of result.issues) {
     console.error(`FAIL ${issue.file}: ${issue.type}${issue.value ? ` (${issue.value})` : ""}`);
   }

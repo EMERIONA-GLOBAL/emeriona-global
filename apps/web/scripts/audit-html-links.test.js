@@ -70,3 +70,33 @@ test("enforces static HTML and asset size budgets", () => {
     assert(result.issues.some((issue) => issue.type === "js-total-budget-exceeded"));
   });
 });
+
+
+test("budgets the bundled Market Center 3D runtime separately from application JavaScript", () => {
+  fixture((root) => {
+    const assets = join(root, "assets");
+    mkdirSync(assets);
+    writeFileSync(join(root, "index.html"), document(""));
+    writeFileSync(join(assets, "market-center-3d.bundle.js"), "1234567890");
+    writeFileSync(join(root, "app.js"), "1234");
+    const result = auditHtmlLinks(root, {
+      html: 100_000, singleAsset: 5, cssTotal: 100, jsTotal: 5, market3dBundle: 20,
+    });
+    assert.equal(result.market3dBundleBytes, 10);
+    assert.equal(result.jsBytes, 4);
+    assert.deepEqual(result.issues, []);
+  });
+});
+
+test("rejects an oversized bundled Market Center 3D runtime", () => {
+  fixture((root) => {
+    const assets = join(root, "assets");
+    mkdirSync(assets);
+    writeFileSync(join(root, "index.html"), document(""));
+    writeFileSync(join(assets, "market-center-3d.bundle.js"), "1234567890");
+    const result = auditHtmlLinks(root, {
+      html: 100_000, singleAsset: 5, cssTotal: 100, jsTotal: 5, market3dBundle: 5,
+    });
+    assert(result.issues.some((issue) => issue.type === "market-3d-bundle-budget-exceeded"));
+  });
+});

@@ -1,0 +1,23 @@
+name: Audit approved Market Center assets (read-only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit-approved-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the isolated Market Center branch
+        uses: actions/checkout@v4
+        with:
+          ref: fix/market-center-self-hosted-three
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify approved original asset hashes and geometry
+        working-directory: apps/web
+        run: node scripts/validate-market-center-approved-assets.mjs
