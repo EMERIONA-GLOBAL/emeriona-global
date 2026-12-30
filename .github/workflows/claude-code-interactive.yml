@@ -41,6 +41,25 @@ jobs:
           permission-pull-requests: write
           permission-issues: write
           permission-actions: read
+          permission-administration: read
+
+      - name: Require main branch protection before allowing Claude to write
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! gh api "repos/${GITHUB_REPOSITORY}/branches/main/protection" > /tmp/main-protection.json; then
+            echo "::error::Claude write mode is blocked: main has no readable branch-protection rule."
+            exit 1
+          fi
+          jq -e '
+            .required_pull_request_reviews != null and
+            .enforce_admins.enabled == true
+          ' /tmp/main-protection.json >/dev/null || {
+            echo "::error::Claude write mode is blocked: main must require pull requests and enforce the rule for administrators."
+            exit 1
+          }
 
       - name: Checkout repository context
         uses: actions/checkout@v4
