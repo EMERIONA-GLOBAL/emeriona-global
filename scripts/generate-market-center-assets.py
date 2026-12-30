@@ -1,3 +1,6 @@
+# DISABLED: Never overwrite approved Market Center source GLB files with procedural geometry.
+raise SystemExit("Procedural Market Center GLB generation is disabled; import the approved original models.")
+
 import os, math
 import numpy as np
 import trimesh
