@@ -205,7 +205,7 @@ try {
   }));
   if (desktopSceneProof.canvasCount !== 1 || desktopSceneProof.renderer !== "three-webgl-shared" ||
       desktopSceneProof.worlds.length !== 10 ||
-      desktopSceneProof.worlds.some(world => world.status !== "ready" || world.meshes < 1 || world.renderedFrame < 1) ||
+      desktopSceneProof.worlds.some(world => world.status !== "ready" || world.meshes < 17 || world.renderedFrame < 1) ||
       desktopSceneProof.hero.status !== "ready" || desktopSceneProof.contextLosses !== 0 || desktopErrors.length) {
     throw new Error("Desktop shared-WebGL scene proof failed: " + JSON.stringify({desktopSceneProof, desktopErrors}));
   }
@@ -250,10 +250,10 @@ try {
   if (sharedCanvases !== 1 || sharedRenderer !== "three-webgl-shared" || rendererContextCount !== "1") {
     throw new Error("Market Center must use exactly one shared WebGL renderer: " + JSON.stringify({sharedCanvases, sharedRenderer, rendererContextCount}));
   }
-  if (scenes.length !== 10 || scenes.some((scene) => scene.status !== "ready" || scene.renderedPixels < 10 || scene.meshCount < 1 || scene.renderedFrame < 1)) {
+  if (scenes.length !== 10 || scenes.some((scene) => scene.status !== "ready" || scene.renderedPixels < 10 || scene.meshCount < 17 || scene.renderedFrame < 1)) {
     throw new Error("3D world scene failures: " + JSON.stringify({ hero, scenes }));
   }
-  if (hero.status !== "ready" || !hero.canvas || !hero.image || hero.renderedPixels < 10 || hero.meshCount < 1 || hero.renderedFrame < 1) {
+  if (hero.status !== "ready" || !hero.canvas || !hero.image || hero.renderedPixels < 10 || hero.meshCount < 17 || hero.renderedFrame < 1) {
     throw new Error("Flagship 3D panorama failed: " + JSON.stringify(hero));
   }
 
