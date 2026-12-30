@@ -174,6 +174,41 @@ try {
       desktopErrors.length) {
     throw new Error("Flagship hero elements overlap or overflow on desktop: " + JSON.stringify({desktopLayout, desktopErrors}));
   }
+  await desktopPage.addInitScript(() => {
+    window.__EMERIONA_WEBGL_CONTEXT_LOSSES__ = 0;
+    document.addEventListener("webglcontextlost", () => { window.__EMERIONA_WEBGL_CONTEXT_LOSSES__ += 1; }, true);
+  });
+  await desktopPage.waitForFunction(() => document.querySelector(".mc-flagship-panorama")?.dataset.mc3dStatus === "ready", null, {timeout:30000});
+  for (let index = 0; index < 10; index += 1) {
+    const world = desktopPage.locator(".mc-world-art").nth(index);
+    await world.scrollIntoViewIfNeeded();
+    await desktopPage.waitForFunction(
+      element => element.dataset.mc3dStatus === "ready" && Number(element.dataset.mc3dRenderedFrame || 0) > 0,
+      await world.elementHandle(),
+      {timeout:30000},
+    );
+  }
+  const desktopSceneProof = await desktopPage.evaluate(() => ({
+    canvasCount: document.querySelectorAll("#mc-3d-shared-canvas").length,
+    renderer: document.querySelector("#mc-3d-shared-canvas")?.dataset.mc3dRenderer,
+    worlds: [...document.querySelectorAll(".mc-world-art")].map(element => ({
+      status: element.dataset.mc3dStatus,
+      model: element.dataset.mc3dLoaded,
+      meshes: Number(element.dataset.mc3dMeshes || 0),
+      renderedFrame: Number(element.dataset.mc3dRenderedFrame || 0),
+    })),
+    hero: {
+      status: document.querySelector(".mc-flagship-panorama")?.dataset.mc3dStatus,
+      model: document.querySelector(".mc-flagship-panorama")?.dataset.mc3dLoaded,
+    },
+    contextLosses: window.__EMERIONA_WEBGL_CONTEXT_LOSSES__ || 0,
+  }));
+  if (desktopSceneProof.canvasCount !== 1 || desktopSceneProof.renderer !== "three-webgl-shared" ||
+      desktopSceneProof.worlds.length !== 10 ||
+      desktopSceneProof.worlds.some(world => world.status !== "ready" || world.meshes < 1 || world.renderedFrame < 1) ||
+      desktopSceneProof.hero.status !== "ready" || desktopSceneProof.contextLosses !== 0 || desktopErrors.length) {
+    throw new Error("Desktop shared-WebGL scene proof failed: " + JSON.stringify({desktopSceneProof, desktopErrors}));
+  }
   await desktopPage.close();
 
   const scenes = worldPixelProof;
@@ -363,6 +398,7 @@ try {
     hero,
     heroLayout,
     desktopLayout,
+    desktopSceneProof,
     scenes,
     visualAssets,
     heroVisual,

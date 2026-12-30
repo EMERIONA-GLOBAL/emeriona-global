@@ -222,7 +222,7 @@ function start() {
     alpha: true,
     antialias: false,
     powerPreference: "low-power",
-    preserveDrawingBuffer: new URLSearchParams(window.location.search).has("mc3d-proof"),
+    preserveDrawingBuffer: true,
     failIfMajorPerformanceCaveat: false,
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
