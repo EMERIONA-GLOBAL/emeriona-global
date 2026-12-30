@@ -1,0 +1,78 @@
+name: Claude Code Interactive PR Assistant
+
+on:
+  issue_comment:
+    types: [created]
+
+# Default-deny. The job grants only the permissions it needs.
+permissions: {}
+
+concurrency:
+  group: claude-interactive-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  claude:
+    name: Claude Code (PR comments only)
+    # Write mode stays disabled until main is protected and the repository
+    # variable CLAUDE_WRITE_ENABLED is explicitly set to the string "true".
+    if: >-
+      github.event.issue.pull_request &&
+      contains(github.event.comment.body, '@claude') &&
+      github.event.comment.user.type != 'Bot' &&
+      vars.CLAUDE_WRITE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: read
+    steps:
+      - name: Create short-lived repository-scoped GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: EMERIONA-GLOBAL
+          repositories: emeriona-global
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
+          permission-actions: read
+          permission-administration: read
+
+      - name: Require main branch protection before allowing Claude to write
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! gh api "repos/${GITHUB_REPOSITORY}/branches/main/protection" > /tmp/main-protection.json; then
+            echo "::error::Claude write mode is blocked: main has no readable branch-protection rule."
+            exit 1
+          fi
+          jq -e '
+            .required_pull_request_reviews != null and
+            .enforce_admins.enabled == true
+          ' /tmp/main-protection.json >/dev/null || {
+            echo "::error::Claude write mode is blocked: main must require pull requests and enforce the rule for administrators."
+            exit 1
+          }
+
+      - name: Checkout repository context
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Run Claude Code for the PR comment
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ steps.app-token.outputs.token }}
+          trigger_phrase: "@claude"
+          branch_prefix: "claude/"
+          claude_args: |
+            --max-turns 8

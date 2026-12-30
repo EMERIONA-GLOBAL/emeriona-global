@@ -1,9 +1,8 @@
 name: EMERIONA GLOBAL Production Deploy
 
+# Production deployment is intentionally manual.
+# A merge or push to main must never deploy production automatically.
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:
@@ -11,12 +10,13 @@ permissions:
 
 concurrency:
   group: emeriona-global-production
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
-    name: Deploy production Worker and static assets
+    name: Deploy Worker and static assets (manual approval by dispatch)
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - name: Checkout
         uses: actions/checkout@v4
