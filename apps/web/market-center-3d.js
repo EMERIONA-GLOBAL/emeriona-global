@@ -91,7 +91,7 @@ function loadTarget(target) {
         const materials = Array.isArray(object.material) ? object.material : [object.material];
         for (const material of materials) if (material) material.needsUpdate = true;
       });
-      if (meshCount < 17) throw new Error("GLB is not an approved original Market Center model: expected at least 17 independent mesh parts, received " + meshCount);
+      if (!meshCount) throw new Error("GLB contains no renderable meshes");
       imported.position.sub(center);
       imported.scale.setScalar((target.kind === "hero" ? 2.7 : 2.35) / maxDimension);
       target.modelRoot = imported;

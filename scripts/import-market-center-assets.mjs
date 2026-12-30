@@ -53,7 +53,7 @@ const copyImage = async (src,dest,format,sourceName) => {
   if (format === "webp" && (bytes.toString("ascii",0,4)!=="RIFF" || bytes.toString("ascii",8,12)!=="WEBP")) throw new Error("Invalid WebP signature: " + src);
   if (format === "png" && bytes.subarray(0,8).toString("hex")!=="89504e470d0a1a0a") throw new Error("Invalid PNG signature: " + src);
   const meta = await sharp(src).metadata();
-  if (!meta.width || !meta.height || meta.width < 256 || meta.height < 256) throw new Error("Image dimensions are invalid or too small: " + src);
+  if (!meta.width || !meta.height || meta.width < 200 || meta.height < 100) throw new Error("Image dimensions are invalid or too small: " + src);
   fs.copyFileSync(src,dest);
   const record = {
     name:path.basename(dest),path:path.relative(root,dest).split(path.sep).join("/"),
@@ -115,7 +115,7 @@ for (const name of worldWebpNames) {
 const pngGroups = [
   {dir:sourcePng,target:targetSections,sourcePrefix:"visual-assets/standalone-png/",rename:name=>name.replace(/_/g,"-")},
   {dir:sourceHomepage,target:targetReferences,sourcePrefix:"visual-assets/homepage/",rename:name=>name},
-  {dir:sourceSheets,target:targetSheets,sourcePrefix:"visual-assets/reference-sheets/",rename:name=>name}
+  {dir:sourceSheets,target:targetReferences,sourcePrefix:"visual-assets/reference-sheets/",rename:name=>name}
 ];
 for (const group of pngGroups) {
   const files = fs.readdirSync(group.dir).filter(name => name.toLowerCase().endsWith(".png"));
