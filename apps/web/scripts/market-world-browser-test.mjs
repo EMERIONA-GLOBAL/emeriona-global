@@ -3,6 +3,9 @@ import { writeFileSync } from "node:fs";
 
 const url = process.env.MARKET_PREVIEW_URL;
 if (!url) throw new Error("MARKET_PREVIEW_URL is required");
+const proofUrl = new URL(url);
+proofUrl.searchParams.set("mc3d-proof", "1");
+const testUrl = proofUrl.toString();
 
 const browser = await chromium.launch({
   headless: true,
@@ -40,7 +43,11 @@ page.on("requestfailed", (request) => {
 });
 
 try {
-  const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.addInitScript(() => {
+    window.__EMERIONA_WEBGL_CONTEXT_LOSSES__ = 0;
+    document.addEventListener("webglcontextlost", () => { window.__EMERIONA_WEBGL_CONTEXT_LOSSES__ += 1; }, true);
+  });
+  const response = await page.goto(testUrl, { waitUntil: "domcontentloaded", timeout: 60000 });
   if (!response?.ok()) throw new Error("Market Center HTTP " + response?.status());
 
   await page.waitForFunction(
@@ -138,7 +145,7 @@ try {
   const desktopPage = await browser.newPage({viewport: {width: 1440, height: 1000}, deviceScaleFactor: 1});
   const desktopErrors = [];
   desktopPage.on("pageerror", error => desktopErrors.push(error.message));
-  const desktopResponse = await desktopPage.goto(url, {waitUntil: "domcontentloaded", timeout: 60000});
+  const desktopResponse = await desktopPage.goto(testUrl, {waitUntil: "domcontentloaded", timeout: 60000});
   if (!desktopResponse?.ok()) throw new Error("Desktop Market Center HTTP " + desktopResponse?.status());
   await desktopPage.locator(".mc-flagship-panorama").waitFor({state: "visible", timeout: 30000});
   await desktopPage.waitForTimeout(500);
@@ -303,6 +310,8 @@ try {
 
   const touchMoves = await touchTarget.evaluate((element) => Number(element.dataset.mc3dTouchMoves || 0));
   if (touchMoves < 1) throw new Error("Android touch drag did not reach the 3D canvas");
+  const contextLosses = await page.evaluate(() => window.__EMERIONA_WEBGL_CONTEXT_LOSSES__ || 0);
+  if (contextLosses !== 0) throw new Error("Shared WebGL context was lost during the mobile run: " + contextLosses);
 
   const expectedModels = ["world-hub.glb","products.glb","services.glb","platforms.glb","solutions.glb","digital.glb","experts.glb","businesses.glb","partners.glb","offers.glb","opportunities.glb"];
   const missingModels = expectedModels.filter(name => marketModelResponses.get(name) !== 200);
@@ -360,6 +369,7 @@ try {
     promoVisuals,
     trustVisuals,
     touchMoves,
+    contextLosses,
     marketImages: Object.fromEntries(marketImageResponses),
     expectedImageCount: expectedImages.length,
     errors,
