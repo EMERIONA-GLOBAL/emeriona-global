@@ -49,14 +49,42 @@ try {
     { timeout: 30000 },
   );
 
+  const worldPixelProof = [];
   for (let index = 0; index < 10; index += 1) {
     const world = page.locator(".mc-world-art").nth(index);
     await world.scrollIntoViewIfNeeded();
+    const handle = await world.elementHandle();
     await page.waitForFunction(
-      (element) => ["ready", "model-error", "model-setup-error", "webgl-error"].includes(element.dataset.mc3dStatus),
-      await world.elementHandle(),
+      (element) => ["ready", "model-error", "model-setup-error", "webgl-error"].includes(element.dataset.mc3dStatus) &&
+        (element.dataset.mc3dStatus !== "ready" || Number(element.dataset.mc3dRenderedFrame || 0) > 0),
+      handle,
       { timeout: 30000 },
     );
+    worldPixelProof.push(await world.evaluate((element) => {
+      const canvas = document.querySelector("#mc-3d-shared-canvas");
+      const gl = canvas && (canvas.getContext("webgl2") || canvas.getContext("webgl"));
+      let renderedPixels = 0;
+      if (gl && canvas) {
+        const ratioX = canvas.width / window.innerWidth;
+        const ratioY = canvas.height / window.innerHeight;
+        const rect = element.getBoundingClientRect();
+        const x = Math.max(0, Math.floor(rect.left * ratioX));
+        const y = Math.max(0, Math.floor((window.innerHeight - rect.bottom) * ratioY));
+        const width = Math.max(1, Math.min(canvas.width - x, Math.ceil(rect.width * ratioX)));
+        const height = Math.max(1, Math.min(canvas.height - y, Math.ceil(rect.height * ratioY)));
+        const pixels = new Uint8Array(width * height * 4);
+        gl.readPixels(x, y, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+        for (let offset = 3; offset < pixels.length; offset += 4) if (pixels[offset] > 8) renderedPixels += 1;
+      }
+      return {
+        world: element.closest(".mc-world-card")?.id,
+        status: element.dataset.mc3dStatus,
+        model: element.dataset.mc3dLoaded,
+        renderedFrame: Number(element.dataset.mc3dRenderedFrame || 0),
+        meshCount: Number(element.dataset.mc3dMeshes || 0),
+        renderedPixels,
+      };
+    }));
   }
 
   for (const selector of [".mc-flagship-promos", ".mc-trust-strip", "footer"]) {
@@ -141,42 +169,38 @@ try {
   }
   await desktopPage.close();
 
-  const scenes = await page.locator(".mc-world-art").evaluateAll((elements) =>
-    elements.map((element) => {
-      const canvas = document.querySelector("#mc-3d-shared-canvas");
-      const gl = canvas && (canvas.getContext("webgl2") || canvas.getContext("webgl"));
-      let renderedPixels = 0;
-      if (gl && canvas) {
-        const ratioX = canvas.width / window.innerWidth;
-        const ratioY = canvas.height / window.innerHeight;
-        const rect = element.getBoundingClientRect();
-        const x = Math.max(0, Math.floor(rect.left * ratioX));
-        const y = Math.max(0, Math.floor((window.innerHeight - rect.bottom) * ratioY));
-        const width = Math.max(1, Math.min(canvas.width - x, Math.ceil(rect.width * ratioX)));
-        const height = Math.max(1, Math.min(canvas.height - y, Math.ceil(rect.height * ratioY)));
-        const pixels = new Uint8Array(width * height * 4);
-        gl.readPixels(x, y, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
-        for (let index = 3; index < pixels.length; index += 4) if (pixels[index] > 8) renderedPixels += 1;
-      }
-      return {
-        world: element.closest(".mc-world-card")?.id,
-        status: element.dataset.mc3dStatus,
-        model: element.dataset.mc3dLoaded,
-        canvas: Boolean(canvas),
-        sharedRenderer: canvas?.dataset.mc3dRenderer || null,
-        renderedFrame: Number(element.dataset.mc3dRenderedFrame || 0),
-        meshCount: Number(element.dataset.mc3dMeshes || 0),
-        renderedPixels,
-      };
-    }),
-  );
+  const scenes = worldPixelProof;
 
-  const hero = await heroLocator.evaluate((element) => ({
-    status: element.dataset.mc3dStatus,
-    model: element.dataset.mc3dLoaded,
-    canvas: Boolean(document.querySelector("#mc-3d-shared-canvas")),
-    image: Boolean(element.querySelector("img")?.complete && element.querySelector("img")?.naturalWidth > 0),
-  }));
+  await page.waitForFunction(() => {
+    const hero = document.querySelector(".mc-flagship-panorama");
+    return hero?.dataset.mc3dStatus === "ready" && Number(hero.dataset.mc3dRenderedFrame || 0) > 0;
+  }, null, { timeout: 30000 });
+  const hero = await heroLocator.evaluate((element) => {
+    const canvas = document.querySelector("#mc-3d-shared-canvas");
+    const gl = canvas && (canvas.getContext("webgl2") || canvas.getContext("webgl"));
+    let renderedPixels = 0;
+    if (gl && canvas) {
+      const ratioX = canvas.width / window.innerWidth;
+      const ratioY = canvas.height / window.innerHeight;
+      const rect = element.getBoundingClientRect();
+      const x = Math.max(0, Math.floor(rect.left * ratioX));
+      const y = Math.max(0, Math.floor((window.innerHeight - rect.bottom) * ratioY));
+      const width = Math.max(1, Math.min(canvas.width - x, Math.ceil(rect.width * ratioX)));
+      const height = Math.max(1, Math.min(canvas.height - y, Math.ceil(rect.height * ratioY)));
+      const pixels = new Uint8Array(width * height * 4);
+      gl.readPixels(x, y, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      for (let offset = 3; offset < pixels.length; offset += 4) if (pixels[offset] > 8) renderedPixels += 1;
+    }
+    return {
+      status: element.dataset.mc3dStatus,
+      model: element.dataset.mc3dLoaded,
+      canvas: Boolean(canvas),
+      renderedFrame: Number(element.dataset.mc3dRenderedFrame || 0),
+      meshCount: Number(element.dataset.mc3dMeshes || 0),
+      renderedPixels,
+      image: Boolean(element.querySelector("img")?.complete && element.querySelector("img")?.naturalWidth > 0),
+    };
+  });
 
   const sharedCanvases = await page.locator("#mc-3d-shared-canvas").count();
   const sharedRenderer = await page.locator("#mc-3d-shared-canvas").getAttribute("data-mc3d-renderer");
@@ -187,7 +211,7 @@ try {
   if (scenes.length !== 10 || scenes.some((scene) => scene.status !== "ready" || scene.renderedPixels < 10 || scene.meshCount < 1 || scene.renderedFrame < 1)) {
     throw new Error("3D world scene failures: " + JSON.stringify({ hero, scenes }));
   }
-  if (hero.status !== "ready" || !hero.canvas || !hero.image) {
+  if (hero.status !== "ready" || !hero.canvas || !hero.image || hero.renderedPixels < 10 || hero.meshCount < 1 || hero.renderedFrame < 1) {
     throw new Error("Flagship 3D panorama failed: " + JSON.stringify(hero));
   }
 
@@ -249,8 +273,9 @@ try {
     }));
   }
 
-  const canvas = page.locator(".mc-world-art").first();
-  const box = await canvas.boundingBox();
+  const touchTarget = page.locator(".mc-world-art").first();
+  await touchTarget.scrollIntoViewIfNeeded();
+  const box = await touchTarget.boundingBox();
   if (!box) throw new Error("3D canvas has no visible bounding box");
 
   const cdp = await page.context().newCDPSession(page);
@@ -276,7 +301,7 @@ try {
     throw new Error("3D sculptures must remain stationary until direct user drag; auto-rotation detected: " + JSON.stringify(autoRotateModes));
   }
 
-  const touchMoves = await canvas.evaluate((element) => Number(element.dataset.mc3dTouchMoves || 0));
+  const touchMoves = await touchTarget.evaluate((element) => Number(element.dataset.mc3dTouchMoves || 0));
   if (touchMoves < 1) throw new Error("Android touch drag did not reach the 3D canvas");
 
   const expectedModels = ["world-hub.glb","products.glb","services.glb","platforms.glb","solutions.glb","digital.glb","experts.glb","businesses.glb","partners.glb","offers.glb","opportunities.glb"];
@@ -317,6 +342,9 @@ try {
 
   const proof = {
     result: "PASS",
+    renderer: { canvases: sharedCanvases, type: sharedRenderer, contexts: rendererContextCount },
+    marketModels: Object.fromEntries(marketModelResponses),
+    expectedModelCount: expectedModels.length,
     renderer: { canvases: sharedCanvases, type: sharedRenderer, contexts: rendererContextCount },
     marketModels: Object.fromEntries(marketModelResponses),
     expectedModelCount: expectedModels.length,
