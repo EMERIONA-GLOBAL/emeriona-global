@@ -1,0 +1,74 @@
+name: Claude Market Center Read-Only Audit
+
+on:
+  push:
+    branches:
+      - automation/claude-market-center-audit
+    paths:
+      - '.github/workflows/claude-market-center-audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+  actions: read
+
+concurrency:
+  group: claude-market-center-audit
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Claude read-only Market Center audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      actions: read
+    steps:
+      - name: Checkout audit branch
+        uses: actions/checkout@v4
+        with:
+          ref: automation/claude-market-center-audit
+          persist-credentials: false
+
+      - name: Create least-privilege GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: EMERIONA-GLOBAL
+          repositories: emeriona-global
+          permission-contents: read
+          permission-pull-requests: read
+          permission-issues: read
+          permission-actions: read
+
+      - name: Run Claude Code audit (read-only)
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ steps.app-token.outputs.token }}
+          prompt: |
+            Perform a READ-ONLY engineering audit of the EMERIONA GLOBAL Market Center.
+            Do not edit, create, delete, commit, push, merge, deploy, or publish anything.
+            Do not run commands or scripts that modify files, databases, cloud resources, or production.
+            Inspect the repository's Market Center implementation, asset manifest, GLB/GLTF loading,
+            image inventory, validators/import scripts, responsive layout, canvas lifecycle and tests.
+            Pay particular attention to the known acceptance requirements: 11 named 3D worlds
+            (world-hub, products, services, platforms, solutions, digital, experts, businesses,
+            partners, offers, opportunities); agreed inventory 11 GLB, 25 WebP, 27 PNG; no
+            procedural placeholder meshes, sphere overlays, stale placeholder artwork, or fake
+            asset records; correct desktop/mobile/touch/WebGL behavior.
+            Report only evidence-backed findings. Separate confirmed defects from hypotheses.
+            For each finding include file path, relevant symbol/line if available, impact,
+            reproduction or validation method, and a safe proposed fix. Identify missing assets
+            honestly; never fabricate or substitute them. End with a prioritized remediation plan
+            and tests required before any PR merge or production deployment.
+          claude_args: |
+            --max-turns 4
+            --allowedTools "Read,Glob,Grep"
