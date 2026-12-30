@@ -138,6 +138,10 @@ for (const world of manifest.worlds || []) {
   world.glbBytes = model.bytes;
   world.glbSha256 = model.sha256;
   world.glbMeshCount = model.meshes;
+  const worldImage = records.webp.find(item => item.path === world.image);
+  if (!worldImage) throw new Error("Approved world image is missing from the source package: " + world.image);
+  world.sourceSha = worldImage.gitBlobSha;
+  world.bytes = worldImage.bytes;
   delete world.gltf;
 }
 const hub = byName.get("world-hub");
