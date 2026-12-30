@@ -145,6 +145,10 @@ try {
   const desktopPage = await browser.newPage({viewport: {width: 1440, height: 1000}, deviceScaleFactor: 1});
   const desktopErrors = [];
   desktopPage.on("pageerror", error => desktopErrors.push(error.message));
+  await desktopPage.addInitScript(() => {
+    window.__EMERIONA_WEBGL_CONTEXT_LOSSES__ = 0;
+    document.addEventListener("webglcontextlost", () => { window.__EMERIONA_WEBGL_CONTEXT_LOSSES__ += 1; }, true);
+  });
   const desktopResponse = await desktopPage.goto(testUrl, {waitUntil: "domcontentloaded", timeout: 60000});
   if (!desktopResponse?.ok()) throw new Error("Desktop Market Center HTTP " + desktopResponse?.status());
   await desktopPage.locator(".mc-flagship-panorama").waitFor({state: "visible", timeout: 30000});
@@ -174,10 +178,6 @@ try {
       desktopErrors.length) {
     throw new Error("Flagship hero elements overlap or overflow on desktop: " + JSON.stringify({desktopLayout, desktopErrors}));
   }
-  await desktopPage.addInitScript(() => {
-    window.__EMERIONA_WEBGL_CONTEXT_LOSSES__ = 0;
-    document.addEventListener("webglcontextlost", () => { window.__EMERIONA_WEBGL_CONTEXT_LOSSES__ += 1; }, true);
-  });
   await desktopPage.waitForFunction(() => document.querySelector(".mc-flagship-panorama")?.dataset.mc3dStatus === "ready", null, {timeout:30000});
   for (let index = 0; index < 10; index += 1) {
     const world = desktopPage.locator(".mc-world-art").nth(index);
