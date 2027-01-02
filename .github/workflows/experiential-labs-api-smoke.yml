@@ -1,0 +1,38 @@
+name: Experiential Labs API smoke test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-gateway:
+    name: Verify API key and list available models
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check required secret
+        env:
+          EXPLABS_API_KEY: ${{ secrets.EXPLABS_API_KEY }}
+        run: |
+          if [ -z "$EXPLABS_API_KEY" ]; then
+            echo "::error::EXPLABS_API_KEY is missing from repository Actions secrets."
+            exit 1
+          fi
+          echo "API secret is present."
+
+      - name: Verify gateway authentication and retrieve model catalog
+        env:
+          EXPLABS_API_KEY: ${{ secrets.EXPLABS_API_KEY }}
+        run: |
+          set +x
+          response="$(curl --silent --show-error --fail-with-body \
+            --max-time 30 \
+            --header "Authorization: Bearer $EXPLABS_API_KEY" \
+            --header "Accept: application/json" \
+            "https://api.experientiallabs.ai/v1/models")"
+          printf '%s' "$response" | jq -e '.data | type == "array"' >/dev/null
+          count="$(printf '%s' "$response" | jq '.data | length')"
+          echo "Gateway authentication succeeded."
+          echo "Available models: $count"
